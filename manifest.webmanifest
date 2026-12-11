@@ -1,5 +1,6 @@
+
 {
-  "id": "/",
+  "id": "./",
   "name": "深境礦脈 Mine Odyssey",
   "short_name": "深境礦脈",
   "description": "第一人稱寫實礦坑探索與礦物收藏遊戲",
@@ -26,12 +27,6 @@
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
-    },
-    {
-      "src": "./icons/icon-maskable-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "maskable"
     }
   ]
 }
