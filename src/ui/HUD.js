@@ -1,46 +1,184 @@
+
+import { Vector3 } from '@babylonjs/core';
+
 export class HUD {
-  constructor(player){this.player=player;this.mining=null;}
-  setMining(mining){this.mining=mining;}
-  attach(){
-    const lamp=document.getElementById('lamp-button');
-    const mine=document.getElementById('mine-button');
-    const pickup=document.getElementById('pickup-button');
-    pickup.addEventListener('click',()=>{if(this.mining)this.mining.collectNearby();});
-    lamp.addEventListener('click',()=>this.player.toggleLamp());
-    // Long-press / tap collection action is exposed as a separate control on mobile.
-    mine.addEventListener('contextmenu',e=>e.preventDefault());
-    
-    const canvas=this.player.game.canvas;
-    const mobile=('ontouchstart' in window)||navigator.maxTouchPoints>0;
-    if(!mobile)return;
-    const move=document.getElementById('move-pad'), knob=move.querySelector('.pad-knob');
-    let moveId=null, origin=null, moveVec={x:0,y:0};
-    const reset=()=>{knob.style.transform='translate(0,0)';moveVec={x:0,y:0};};
-    move.addEventListener('pointerdown',e=>{moveId=e.pointerId;origin={x:e.clientX,y:e.clientY};move.setPointerCapture(moveId);});
-    move.addEventListener('pointermove',e=>{
-      if(e.pointerId!==moveId)return;
-      const dx=e.clientX-origin.x,dy=e.clientY-origin.y,len=Math.hypot(dx,dy),scale=Math.min(1,48/(len||1));
-      const x=dx*scale,y=dy*scale;knob.style.transform=`translate(${x}px,${y}px)`;
-      moveVec={x:x/48,y:y/48};
+  constructor(player) {
+    this.player = player;
+    this.mining = null;
+    this.moveVector = new Vector3(0, 0, 0);
+    this.mobileHandlers = [];
+  }
+
+  setMining(mining) {
+    this.mining = mining;
+  }
+
+  attach() {
+    const lamp = document.getElementById('lamp-button');
+    const mine = document.getElementById('mine-button');
+    const pickup = document.getElementById('pickup-button');
+
+    lamp?.addEventListener('click', () => {
+      this.player.toggleLamp();
     });
-    move.addEventListener('pointerup',e=>{if(e.pointerId===moveId){moveId=null;reset();}});
-    move.addEventListener('pointercancel',()=>{moveId=null;reset();});
-    const look=document.getElementById('look-pad');let lookId=null,last=null;
-    look.addEventListener('pointerdown',e=>{lookId=e.pointerId;last={x:e.clientX,y:e.clientY};look.setPointerCapture(lookId);});
-    look.addEventListener('pointermove',e=>{
-      if(e.pointerId!==lookId)return;
-      const dx=e.clientX-last.x,dy=e.clientY-last.y;last={x:e.clientX,y:e.clientY};
-      this.player.camera.rotation.y+=dx*.0042;this.player.camera.rotation.x+=dy*.0032;
-      this.player.camera.rotation.x=Math.max(-1.15,Math.min(1.15,this.player.camera.rotation.x));
+
+    pickup?.addEventListener('click', () => {
+      this.mining?.collectNearby();
     });
-    look.addEventListener('pointerup',()=>{lookId=null;});
-    look.addEventListener('pointercancel',()=>{lookId=null;});
-    const update=()=>{
-      const cam=this.player.camera,forward=cam.getDirection({x:0,y:0,z:1}),right=cam.getDirection({x:1,y:0,z:0});
-      forward.y=0;right.y=0;forward.normalize();right.normalize();
-      const v=forward.scale(-moveVec.y*.095).add(right.scale(moveVec.x*.095));
-      cam.cameraDirection.addInPlace(v);
-      requestAnimationFrame(update);
-    };update();
+
+    mine?.addEventListener('contextmenu', (e) => {
+      e.preventDefault();
+    });
+
+    const mobile =
+      ('ontouchstart' in window) ||
+      navigator.maxTouchPoints > 0;
+
+    if (!mobile) return;
+
+    const move = document.getElementById('move-pad');
+    const look = document.getElementById('look-pad');
+
+    if (!move || !look) return;
+
+    const knob = move.querySelector('.pad-knob');
+
+    move.style.touchAction = 'none';
+    look.style.touchAction = 'none';
+
+    let moveId = null;
+    let lookId = null;
+    let origin = null;
+    let lastLook = null;
+
+    const resetMove = () => {
+      moveId = null;
+      this.moveVector.set(0, 0, 0);
+
+      if (knob) {
+        knob.style.transform = 'translate(0px, 0px)';
+      }
+    };
+
+    move.addEventListener('pointerdown', (e) => {
+      if (moveId !== null) return;
+
+      e.preventDefault();
+      moveId = e.pointerId;
+
+      origin = {
+        x: e.clientX,
+        y: e.clientY
+      };
+
+      move.setPointerCapture(e.pointerId);
+    });
+
+    move.addEventListener('pointermove', (e) => {
+      if (e.pointerId !== moveId) return;
+
+      e.preventDefault();
+
+      const dx = e.clientX - origin.x;
+      const dy = e.clientY - origin.y;
+
+      const distance = Math.hypot(dx, dy);
+      const scale = Math.min(1, 48 / (distance || 1));
+
+      const x = dx * scale;
+      const y = dy * scale;
+
+      if (knob) {
+        knob.style.transform = `translate(${x}px, ${y}px)`;
+      }
+
+      this.moveVector.set(x / 48, 0, y / 48);
+    });
+
+    move.addEventListener('pointerup', (e) => {
+      if (e.pointerId === moveId) resetMove();
+    });
+
+    move.addEventListener('pointercancel', resetMove);
+
+    look.addEventListener('pointerdown', (e) => {
+      if (lookId !== null) return;
+
+      e.preventDefault();
+      lookId = e.pointerId;
+
+      lastLook = {
+        x: e.clientX,
+        y: e.clientY
+      };
+
+      look.setPointerCapture(e.pointerId);
+    });
+
+    look.addEventListener('pointermove', (e) => {
+      if (e.pointerId !== lookId) return;
+
+      e.preventDefault();
+
+      const dx = e.clientX - lastLook.x;
+      const dy = e.clientY - lastLook.y;
+
+      lastLook = {
+        x: e.clientX,
+        y: e.clientY
+      };
+
+      const camera = this.player.camera;
+
+      camera.rotation.y += dx * 0.0042;
+      camera.rotation.x += dy * 0.0032;
+
+      camera.rotation.x = Math.max(
+        -1.15,
+        Math.min(1.15, camera.rotation.x)
+      );
+    });
+
+    const resetLook = () => {
+      lookId = null;
+      lastLook = null;
+    };
+
+    look.addEventListener('pointerup', resetLook);
+    look.addEventListener('pointercancel', resetLook);
+
+    // 使用 Babylon.js 場景更新循環控制移動
+    this.player.scene.onBeforeRenderObservable.add(() => {
+      const camera = this.player.camera;
+      const delta = Math.min(
+        this.player.game.engine.getDeltaTime(),
+        50
+      );
+
+      const input = this.moveVector;
+
+      if (input.lengthSquared() < 0.001) return;
+
+      const forward = camera.getDirection(Vector3.Forward());
+      const right = camera.getDirection(Vector3.Right());
+
+      forward.y = 0;
+      right.y = 0;
+
+      forward.normalize();
+      right.normalize();
+
+      const movement = forward
+        .scale(-input.z)
+        .add(right.scale(input.x));
+
+      if (movement.lengthSquared() > 1) {
+        movement.normalize();
+      }
+
+      movement.scaleInPlace(0.095 * delta / 16.67);
+
+      camera.cameraDirection.addInPlace(movement);
+    });
   }
 }
