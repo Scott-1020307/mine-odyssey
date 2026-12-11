@@ -1,72 +1,170 @@
+
 <!doctype html>
 <html lang="zh-Hant">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+
   <meta name="theme-color" content="#101316">
-  <meta name="description" content="第一人稱寫實礦坑探索與礦物收藏遊戲">
+  <meta name="description" content="深境礦脈 Mine Odyssey：第一人稱寫實礦坑探索與礦物收藏遊戲">
+
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./icons/icon-192.png">
   <link rel="apple-touch-icon" href="./icons/icon-192.png">
-  <title>深境礦脈 Mine Odyssey — Prototype 0.8</title>
-  <link rel="stylesheet" href="/src/style.css">
+
+  <title>深境礦脈 Mine Odyssey</title>
+
+  <link rel="stylesheet" href="./src/style.css">
 </head>
+
 <body>
+
   <div id="game"></div>
-  <div id="loading"><div class="loader"></div><b>深境礦脈</b><span>正在生成紫晶深境…</span></div>
+
+  <div id="loading">
+    <div class="loader"></div>
+    <b>深境礦脈</b>
+    <span>正在生成紫晶深境…</span>
+  </div>
+
   <div id="hud">
-    <div class="brand"><b>深境礦脈</b><small>MINE ODYSSEY · PWA</small></div>
-    <button id="install-app" class="install-app" hidden>安裝遊戲</button>\n    <div class="status"><span>頭燈</span><i class="lamp"></i><span id="lamp-state">ON</span></div>
-    <div class="crosshair"></div>
-    <div class="hint" id="hint">靠近紫晶礦脈，瞄準後敲擊</div>
-    <div class="inventory-counter" id="inventory-counter">紫水晶樣本：0</div>
-    <div class="objective" id="objective"><small>第一章任務</small><b id="objective-text">尋找紫晶礦脈</b><span id="objective-progress">0 / 1 樣本</span></div>
-    <div class="journal-actions">
-      <button id="bag-open">背包 <span id="bag-count">0</span></button>
-      <button id="journal-open">礦物圖鑑</button>
+
+    <div class="brand">
+      <b>深境礦脈</b>
+      <small>MINE ODYSSEY · PWA</small>
     </div>
+
+    <button id="install-app" class="install-app" hidden>
+      安裝遊戲
+    </button>
+
+    <div class="status">
+      <span>頭燈</span>
+      <i class="lamp"></i>
+      <span id="lamp-state">ON</span>
+    </div>
+
+    <div class="crosshair"></div>
+
+    <div class="hint" id="hint">
+      靠近紫晶礦脈，瞄準後敲擊
+    </div>
+
+    <div class="inventory-counter" id="inventory-counter">
+      紫水晶樣本：0
+    </div>
+
+    <div class="objective" id="objective">
+      <small>第一章任務</small>
+      <b id="objective-text">尋找紫晶礦脈</b>
+      <span id="objective-progress">0 / 1 樣本</span>
+    </div>
+
+    <div class="journal-actions">
+      <button id="bag-open">
+        背包 <span id="bag-count">0</span>
+      </button>
+      <button id="journal-open">
+        礦物圖鑑
+      </button>
+    </div>
+
     <section id="panel" class="panel hidden">
-      <div class="panel-head"><b id="panel-title">礦物背包</b><button id="panel-close" aria-label="關閉">×</button></div>
+      <div class="panel-head">
+        <b id="panel-title">礦物背包</b>
+        <button id="panel-close" aria-label="關閉">×</button>
+      </div>
       <div id="panel-content"></div>
     </section>
+
     <section id="specimen-viewer" class="specimen-viewer hidden">
-      <div class="viewer-head"><b>樣本觀察室</b><button id="viewer-close">×</button></div>
+      <div class="viewer-head">
+        <b>樣本觀察室</b>
+        <button id="viewer-close">×</button>
+      </div>
+
       <div id="specimen-canvas"></div>
-      <div class="viewer-info"><b id="specimen-name">紫水晶</b><p>拖曳旋轉 · 滾輪縮放</p><small>SiO₂ · 石英族 · 莫氏硬度 7</small></div>
+
+      <div class="viewer-info">
+        <b id="specimen-name">紫水晶</b>
+        <p>拖曳旋轉 · 滾輪縮放</p>
+        <small>SiO₂ · 石英族 · 莫氏硬度 7</small>
+      </div>
     </section>
-    <div class="help">WASD 移動 · 滑鼠轉向 · F 開關頭燈 · ESC 釋放滑鼠</div>
+
+    <div class="help">
+      WASD 移動 · 滑鼠轉向 · F 開關頭燈 · ESC 釋放滑鼠
+    </div>
+
   </div>
+
   <div id="mobile-ui">
-    <div id="move-pad"><div class="pad-knob"></div></div>
-    <div id="look-pad"><span>滑動轉向</span></div>
-    <button id="pickup-button">拾取</button><button id="mine-button">敲擊</button><button id="lamp-button">頭燈</button>
-    <div id="mobile-tip">左側移動・右側轉向</div>
+
+    <div id="move-pad">
+      <div class="pad-knob"></div>
+    </div>
+
+    <div id="look-pad">
+      <span>滑動轉向</span>
+    </div>
+
+    <button id="pickup-button">拾取</button>
+    <button id="mine-button">敲擊</button>
+    <button id="lamp-button">頭燈</button>
+
+    <div id="mobile-tip">
+      左側移動・右側轉向
+    </div>
+
   </div>
+
   <script type="module" src="./src/main.js"></script>
+
   <script>
+    // PWA Service Worker
     if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => navigator.serviceWorker.register('./service-worker.js').catch(console.warn));
+      window.addEventListener('load', () => {
+        navigator.serviceWorker
+          .register('./service-worker.js')
+          .catch(error => console.warn('Service Worker:', error));
+      });
     }
+
+    // PWA 安裝提示
     let installPrompt = null;
+
     const installButton = document.getElementById('install-app');
+
     window.addEventListener('beforeinstallprompt', event => {
       event.preventDefault();
       installPrompt = event;
-      installButton.hidden = false;
+
+      if (installButton) {
+        installButton.hidden = false;
+      }
     });
+
     installButton?.addEventListener('click', async () => {
       if (!installPrompt) return;
+
       installPrompt.prompt();
+
       await installPrompt.userChoice;
+
       installPrompt = null;
       installButton.hidden = true;
     });
+
     window.addEventListener('appinstalled', () => {
-      installButton.hidden = true;
+      if (installButton) {
+        installButton.hidden = true;
+      }
     });
   </script>
+
 </body>
 </html>
