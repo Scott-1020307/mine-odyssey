@@ -1,0 +1,5 @@
+/* Third-person exploration pass */
+.hint { background: #111a; border-color: #ffffff24; backdrop-filter: blur(8px); }
+#look-pad { background: linear-gradient(135deg, transparent 35%, #0b111522 100%); }
+#mobile-tip { background: #10171999; border: 1px solid #ffffff18; border-radius: 20px; padding: 6px 12px; }
+#mine-button { box-shadow: 0 4px 18px #0006; }

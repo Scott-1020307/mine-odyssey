@@ -1,5 +1,4 @@
-import { Engine } from '@babylonjs/core/Engines/engine.js';
-import { Scene } from '@babylonjs/core/scene.js';
+import { Engine, Scene } from '@babylonjs/core';
 
 export class Game {
   constructor(containerId) {
@@ -12,6 +11,9 @@ export class Game {
       powerPreference: 'high-performance'
     });
     this.scene = new Scene(this.engine);
+    if (typeof this.scene.getUniqueId !== 'function') {
+      throw new Error(`Babylon Scene API mismatch: getUniqueId missing (Scene=${this.scene.getClassName?.() || typeof this.scene}, core=${Engine.Version || 'unknown'})`);
+    }
     this.scene.collisionsEnabled = true;
   }
   start() {

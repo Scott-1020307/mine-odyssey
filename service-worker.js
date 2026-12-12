@@ -1,5 +1,5 @@
 
-const CACHE_NAME = 'mine-odyssey-pwa-v3';
+const CACHE_NAME = 'mine-odyssey-pwa-v4';
 
 const APP_SHELL = [
   './',
@@ -85,19 +85,30 @@ self.addEventListener('fetch', event => {
     return;
   }
 
+  // JavaScript and CSS must be network-first so a deployment never keeps stale app code.
+  const isCode = /\\.(js|css)(?:$|\\?)/i.test(url.pathname);
   event.respondWith((async () => {
+    if (isCode) {
+      try {
+        const response = await fetch(request, { cache: 'no-cache' });
+        if (response.ok) {
+          const cache = await caches.open(CACHE_NAME);
+          await cache.put(request, response.clone());
+        }
+        return response;
+      } catch {
+        return (await caches.match(request)) || Response.error();
+      }
+    }
+
     const cached = await caches.match(request);
-
     if (cached) return cached;
-
     try {
       const response = await fetch(request);
-
       if (response.ok) {
         const cache = await caches.open(CACHE_NAME);
         await cache.put(request, response.clone());
       }
-
       return response;
     } catch {
       return Response.error();
