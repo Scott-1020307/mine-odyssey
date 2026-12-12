@@ -1,5 +1,6 @@
 
 import { createCrystalPrism } from '../minerals/CrystalGeometry.js';
+import { createSurfaceTexture } from './SurfaceTextures.js';
 import {
   Vector3, Color3, HemisphericLight, DirectionalLight, SpotLight,
   MeshBuilder, PBRMaterial, Mesh, VertexData
@@ -171,6 +172,16 @@ export class CaveScene {
     const wood = new PBRMaterial('weathered mine timber', s);
     wood.albedoColor = new Color3(0.20, 0.115, 0.064);
     wood.roughness = 0.92;
+    
+    // Tileable procedural detail maps: mineral grain, damp rock pores and timber fibres.
+    const basaltMaps = createSurfaceTexture(s, 'basalt strata', 'rock');
+    basalt.albedoTexture = basaltMaps.albedo; basalt.bumpTexture = basaltMaps.bump; basalt.bumpTexture.level = 0.34;
+    const wetMaps = createSurfaceTexture(s, 'wet basalt grain', 'rock');
+    wetBasalt.albedoTexture = wetMaps.albedo; wetBasalt.bumpTexture = wetMaps.bump; wetBasalt.bumpTexture.level = 0.42;
+    const floorMaps = createSurfaceTexture(s, 'gravel fine grain', 'rock');
+    floorMat.albedoTexture = floorMaps.albedo; floorMat.bumpTexture = floorMaps.bump; floorMat.bumpTexture.level = 0.22;
+    const woodMaps = createSurfaceTexture(s, 'aged timber fibre', 'wood');
+    wood.albedoTexture = woodMaps.albedo; wood.bumpTexture = woodMaps.bump; wood.bumpTexture.level = 0.20;
 
     // 紫水晶材質
     const amethyst = new PBRMaterial(
