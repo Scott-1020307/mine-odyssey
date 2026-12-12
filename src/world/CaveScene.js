@@ -167,16 +167,16 @@ export class CaveScene {
   async build() {
     const s = this.scene;
 
-    s.clearColor = new Color3(0.012, 0.018, 0.021);
+    s.clearColor = new Color3(0.36, 0.49, 0.58);
     s.gravity = new Vector3(0, -0.24, 0);
     s.collisionsEnabled = true;
 
     s.fogMode = 3;
-    s.fogColor = new Color3(0.022, 0.03, 0.034);
-    s.fogDensity = 0.0035;
+    s.fogColor = new Color3(0.075, 0.085, 0.082);
+    s.fogDensity = 0.0022;
     s.imageProcessingConfiguration.toneMappingEnabled = true;
-    s.imageProcessingConfiguration.exposure = 1.45;
-    s.imageProcessingConfiguration.contrast = 1.18;
+    s.imageProcessingConfiguration.exposure = 1.05;
+    s.imageProcessingConfiguration.contrast = 1.32;
 
     // 洞穴環境光
     const hemi = new HemisphericLight(
@@ -185,9 +185,9 @@ export class CaveScene {
       s
     );
 
-    hemi.intensity = 1.35;
-    hemi.diffuse = new Color3(0.62, 0.66, 0.70);
-    hemi.groundColor = new Color3(0.055, 0.05, 0.045);
+    hemi.intensity = 0.82;
+    hemi.diffuse = new Color3(0.48, 0.43, 0.36);
+    hemi.groundColor = new Color3(0.075, 0.055, 0.038);
 
     // 洞口微弱自然光
     const entrance = new DirectionalLight(
@@ -197,28 +197,63 @@ export class CaveScene {
     );
 
     entrance.position = new Vector3(0, 5, -10);
-    entrance.intensity = 0.58;
-    entrance.diffuse = new Color3(0.58, 0.66, 0.72);
+    entrance.intensity = 0.9;
+    entrance.diffuse = new Color3(0.88, 0.72, 0.52);
 
     // 岩石材質
     const basalt = new PBRMaterial('basalt | matte mineral surface', s);
-    basalt.albedoColor = new Color3(0.34, 0.35, 0.34);
+    basalt.albedoColor = new Color3(0.30, 0.245, 0.18);
     basalt.roughness = 0.96;
     basalt.metallic = 0.015;
 
     const wetBasalt = new PBRMaterial('basalt | damp dark surface', s);
-    wetBasalt.albedoColor = new Color3(0.22, 0.245, 0.25);
+    wetBasalt.albedoColor = new Color3(0.16, 0.145, 0.12);
     wetBasalt.roughness = 0.68;
     wetBasalt.metallic = 0.07;
 
     const floorMat = new PBRMaterial('fine gravel and dust', s);
-    floorMat.albedoColor = new Color3(0.34, 0.31, 0.27);
+    floorMat.albedoColor = new Color3(0.30, 0.235, 0.16);
     floorMat.roughness = 1;
 
     const wood = new PBRMaterial('weathered mine timber', s);
-    wood.albedoColor = new Color3(0.20, 0.115, 0.064);
+    wood.albedoColor = new Color3(0.27, 0.15, 0.075);
     wood.roughness = 0.92;
     
+    // Outdoor mine yard: the cabin sits in daylight, clearly outside the cave.
+    const sky = MeshBuilder.CreateSphere('open mountain sky dome', { diameter: 180, segments: 16 }, s);
+    sky.position.set(0, 12, -25); sky.isPickable = false; sky.infiniteDistance = true;
+    const skyMat = new PBRMaterial('soft blue daylight sky', s);
+    skyMat.albedoColor = new Color3(0.34, 0.55, 0.68); skyMat.emissiveColor = new Color3(0.22, 0.38, 0.50);
+    skyMat.disableLighting = true; skyMat.backFaceCulling = false; sky.material = skyMat;
+    const sun = new DirectionalLight('warm mountain morning sun', new Vector3(-0.38, -0.82, 0.34), s);
+    sun.position = new Vector3(-18, 28, -24); sun.intensity = 1.65;
+    sun.diffuse = new Color3(1.0, 0.83, 0.62);
+    const yardMat = new PBRMaterial('sunlit earth and gravel yard', s);
+    yardMat.albedoColor = new Color3(0.38, 0.29, 0.18); yardMat.roughness = 1;
+    const yard = MeshBuilder.CreateGround('sunlit rocky clearing outside mine', { width: 58, height: 54, subdivisions: 28 }, s);
+    yard.position.set(0, -0.14, -30); yard.material = yardMat; yard.isPickable = false;
+    const trailMat = new PBRMaterial('worn pale gravel footpath', s);
+    trailMat.albedoColor = new Color3(0.48, 0.39, 0.27); trailMat.roughness = 1;
+    const trail = MeshBuilder.CreateGround('winding gravel path to cave entrance', { width: 3.2, height: 13, subdivisions: 12 }, s);
+    trail.position.set(0, -0.045, -8.0); trail.material = trailMat; trail.isPickable = false;
+    // Large broken rocks and scree frame the yard, leaving a clear route to the entrance.
+    const boulderMat = new PBRMaterial('sun-weathered granite boulders', s);
+    boulderMat.albedoColor = new Color3(0.30, 0.27, 0.22); boulderMat.roughness = 0.98;
+    for (let i = 0; i < 15; i++) {
+      const side = i % 2 ? 1 : -1;
+      const rock = MeshBuilder.CreatePolyhedron('large weathered granite boulder ' + i, { type: 1, size: 1.0 + (i % 4) * .55 }, s);
+      rock.position.set(side * (7.2 + (i % 4) * 1.9), -0.05 + (i % 3) * .12, -34 + (i * 2.17) % 22);
+      rock.scaling.set(1.1 + (i % 3) * .28, .72 + (i % 4) * .18, .95 + (i % 2) * .35);
+      rock.rotation.set(i * .13, i * .71, i * .19); rock.material = boulderMat; rock.isPickable = false;
+    }
+    // A broken scree bank behind the cabin, like the foot of a rocky hillside.
+    for (let i = 0; i < 34; i++) {
+      const side = i % 2 ? 1 : -1;
+      const rubble = MeshBuilder.CreatePolyhedron('yard loose scree ' + i, { type: 1, size: .16 + (i % 5) * .10 }, s);
+      rubble.position.set(side * (5.2 + (i % 6) * .72), -.03, -28 - (i * .53) % 12);
+      rubble.scaling.set(1.5, .65, 1.0); rubble.material = boulderMat; rubble.isPickable = false;
+    }
+
     // Tileable procedural detail maps: mineral grain, damp rock pores and timber fibres.
     const basaltMaps = createSurfaceTexture(s, 'basalt strata', 'rock');
     basalt.albedoTexture = basaltMaps.albedo; basalt.bumpTexture = basaltMaps.bump; basalt.bumpTexture.level = 0.10;
@@ -528,6 +563,10 @@ export class CaveScene {
     };
     cabinBox('field cabin floor',8.4,.22,10.2,0,-.20,-15.0,cabinFloor);
     cabinBox('field cabin ceiling',8.5,.22,10.2,0,3.45,-15.0,cabinWall);
+    const roofLeft=cabinBox('cabin pitched roof left',4.55,.22,10.8,-2.12,3.72,-15.0,leather); roofLeft.rotation.z=-.48;
+    const roofRight=cabinBox('cabin pitched roof right',4.55,.22,10.8,2.12,3.72,-15.0,leather); roofRight.rotation.z=.48;
+    cabinBox('cabin front porch deck',4.4,.16,1.8,0,-.06,-9.0,cabinFloor);
+    for(const x of [-1.85,1.85]) cabinBox('cabin porch timber post',.13,2.5,.13,x,1.18,-8.35,wood);
     cabinBox('field cabin rear wall',8.4,3.5,.22,0,1.55,-20.05,cabinWall);
     cabinBox('field cabin left wall',.22,3.5,10.2,-4.1,1.55,-15.0,cabinWall);
     cabinBox('field cabin right wall',.22,3.5,10.2,4.1,1.55,-15.0,cabinWall);
@@ -549,7 +588,7 @@ export class CaveScene {
     for(const y of [.72,1.42,2.12])cabinBox('specimen shelf board',.52,.08,1.85,3.48,y,-18.55,cabinFloor);
     // Warm practical ceiling lamp and a small wall lantern.
     const cabinLight=new PointLight('warm cabin ceiling lamp',new Vector3(0,2.95,-15.0),s);
-    cabinLight.diffuse=new Color3(1,.69,.38);cabinLight.intensity=.72;cabinLight.range=11;
+    cabinLight.diffuse=new Color3(1,.69,.38);cabinLight.intensity=.9;cabinLight.range=11;
     const lantern=new PointLight('cabin wall lantern',new Vector3(3.45,2.15,-12.0),s);
     lantern.diffuse=new Color3(1,.58,.28);lantern.intensity=.35;lantern.range=5;
 
