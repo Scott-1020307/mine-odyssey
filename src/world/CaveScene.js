@@ -1,6 +1,6 @@
 
 import { createCrystalPrism } from '../minerals/CrystalGeometry.js';
-import { createSurfaceTexture } from './SurfaceTextures.js';
+import { createSurfaceTexture, createCrystalSurfaceTextures } from './SurfaceTextures.js';
 import {
   Vector3, Color3, HemisphericLight, DirectionalLight, SpotLight,
   MeshBuilder, PBRMaterial, Mesh, VertexData
@@ -242,6 +242,14 @@ export class CaveScene {
     quartz.clearCoat.isEnabled = true;
     quartz.clearCoat.intensity = 0.42;
     quartz.clearCoat.roughness = 0.18;
+
+    const crystalMaps=createCrystalSurfaceTextures(s,'dusty translucent crystal surface');
+    for(const crystalMat of [amethyst,amethystLight,amethystDeep,quartz]){
+      crystalMat.albedoTexture=crystalMaps.albedo;
+      crystalMat.roughnessTexture=crystalMaps.roughness;
+      crystalMat.bumpTexture=crystalMaps.bump;
+      crystalMat.bumpTexture.level=.035;
+    }
 
     // 建立洞穴
     makeCaveShell(s, wetBasalt);
