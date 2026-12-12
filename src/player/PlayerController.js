@@ -7,7 +7,7 @@ export class PlayerController {
       throw new Error(`PlayerController received an invalid Babylon Scene: ${Object.prototype.toString.call(this.scene)}; getUniqueId=${typeof this.scene?.getUniqueId}`);
     }
     this.position=new Vector3(0,0,-36.4);this.yaw=0;this.pitch=0.02;
-    this.moveInput=new Vector3(0,0,0);this.walkSpeed=1.75;this.runSpeed=3.65;this.turnSpeed=0.78;this.moveVelocity=new Vector3(0,0,0);this.turnVelocity=0;this.lastForwardTap=0;this.sprintUntil=0;this.sprinting=false;this.lampOn=true;
+    this.moveInput=new Vector3(0,0,0);this.walkSpeed=1.75;this.runSpeed=3.65;this.turnSpeed=0.78;this.moveVelocity=new Vector3(0,0,0);this.turnVelocity=0;this.lastForwardTap=0;this.sprinting=false;this.lampOn=true;
     this.createCamera();this.createFirstPersonHands();this.bindKeyboard();
     this.scene.onBeforeRenderObservable.add(()=>this.update());
   }
@@ -71,7 +71,7 @@ export class PlayerController {
       const movement=forward.scale(-input.z).add(right.scale(input.x));
       if(movement.lengthSquared()>1)movement.normalize();
       const now=performance.now();
-      const running=this.keys?.has('ShiftLeft')||this.keys?.has('ShiftRight')||(this.sprinting&&now<this.sprintUntil);
+      const running=this.keys?.has('ShiftLeft')||this.keys?.has('ShiftRight')||this.sprinting;
       const targetVelocity=movement.scale(running?this.runSpeed:this.walkSpeed);
       const blend=1-Math.exp(-dt*7.5);
       this.moveVelocity=Vector3.Lerp(this.moveVelocity,targetVelocity,blend);
@@ -104,7 +104,7 @@ export class PlayerController {
       if(e.code==='KeyF')this.toggleLamp();
       if(e.code==='KeyW'||e.code==='ArrowUp'){
         const now=performance.now();
-        if(now-this.lastForwardTap<330){this.sprinting=true;this.sprintUntil=now+2200;}
+        if(now-this.lastForwardTap<330){this.sprinting=true;}
         this.lastForwardTap=now;
       }
     };
