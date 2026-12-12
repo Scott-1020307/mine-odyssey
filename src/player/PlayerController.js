@@ -2,7 +2,10 @@ import { UniversalCamera, Vector3, TransformNode, MeshBuilder, PBRMaterial, Colo
 
 export class PlayerController {
   constructor(game,cave){
-    this.game=game;this.scene=game.scene;this.cave=cave;
+    this.game=game;this.cave=cave;this.scene=cave?.scene || game.scene;
+    if (!this.scene || typeof this.scene.getUniqueId !== 'function') {
+      throw new Error(`PlayerController received an invalid Babylon Scene: ${Object.prototype.toString.call(this.scene)}; getUniqueId=${typeof this.scene?.getUniqueId}`);
+    }
     this.position=new Vector3(0,0,-16.4);this.yaw=0;this.pitch=0.02;
     this.moveInput=new Vector3(0,0,0);this.walkSpeed=2.65;this.lampOn=true;
     this.createCamera();this.createFirstPersonHands();this.bindKeyboard();
