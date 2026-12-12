@@ -86,9 +86,9 @@ export class MiningSystem {
       const angle=(i/(4+stage*2))*Math.PI*2+(Math.random()-.5)*.4;
       const length=.10+Math.random()*.18;
       const end=point.add(new Vector3(Math.cos(angle)*length,(Math.random()-.5)*.10,Math.sin(angle)*length));
-      lines.push(MeshBuilder.CreateLines('fine radial crystal fracture '+i,{points:[point,end]},this.game.scene));
-      lines[lines.length-1].color=new Color3(.16,.14,.18);lines[lines.length-1].alpha=.8;
-      setTimeout(()=>lines[lines.length-1]?.dispose(),1800);
+      const line=MeshBuilder.CreateLines('fine radial crystal fracture '+i,{points:[point,end]},this.game.scene);
+      line.color=new Color3(.16,.14,.18);line.alpha=.8;lines.push(line);
+      setTimeout(()=>line.dispose(),1800);
     }
   }
   spawnImpact(point) {
