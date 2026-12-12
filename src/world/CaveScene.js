@@ -408,8 +408,8 @@ export class CaveScene {
       const count = cluster === 0 ? 9 : 7;
 
       for (let j = 0; j < count; j++) {
-        const h = (0.48 + (j % 5) * 0.17 + hashNoise(cluster, j, 21) * 0.07) * layout.scale;
-        const r = (0.085 + (j % 4) * 0.018) * layout.scale;
+        const h = (0.62 + (j % 5) * 0.21 + hashNoise(cluster, j, 21) * 0.085) * layout.scale;
+        const r = (0.105 + (j % 4) * 0.023) * layout.scale;
 
         const material =
           j % 4 === 0 ? amethystLight :
@@ -431,9 +431,9 @@ export class CaveScene {
         );
 
         crystal.position = new Vector3(
-          layout.x + (j % 3 - 0.9) * 0.19 * layout.scale + hashNoise(j, cluster, 3) * .05,
+          layout.x + (j % 3 - 0.9) * 0.24 * layout.scale + hashNoise(j, cluster, 3) * .05,
           layout.y + (j % 2) * 0.12 + hashNoise(j, cluster, 4) * .045,
-          layout.z + (Math.floor(j / 3) - 0.8) * 0.15 + hashNoise(j, cluster, 5) * .05
+          layout.z + (Math.floor(j / 3) - 0.8) * 0.20 + hashNoise(j, cluster, 5) * .05
         );
 
         crystal.rotation.x = (j % 3 - 1) * 0.12 + hashNoise(j, cluster, 14) * .07;
