@@ -116,8 +116,15 @@ function makeUnevenFloor(scene, material) {
 }
 
 export class CaveScene {
-  constructor(game) {
+  constructor(game, mineId = 'amethyst') {
     this.game = game;
+    this.mineId = mineId;
+    this.mineConfig = {
+      amethyst: { name: '紫水晶', objective: '尋找紫晶礦脈', color: new Color3(0.36,0.18,0.62), light: new Color3(0.12,0.045,0.22), pale: new Color3(0.52,0.34,0.72), deep: new Color3(0.22,0.085,0.42) },
+      quartz: { name: '白水晶', objective: '尋找石英晶簇', color: new Color3(0.70,0.74,0.78), light: new Color3(0.16,0.18,0.20), pale: new Color3(0.88,0.90,0.92), deep: new Color3(0.42,0.48,0.54) },
+      citrine: { name: '黃水晶', objective: '尋找金黃色晶簇', color: new Color3(0.78,0.48,0.16), light: new Color3(0.20,0.09,0.025), pale: new Color3(0.96,0.72,0.32), deep: new Color3(0.48,0.25,0.07) }
+    }[mineId] || null;
+    if (!this.mineConfig) throw new Error('Unknown mine selection: ' + mineId);
     this.scene = game.scene;
     this.camera = null;
     this.headlamp = null;
@@ -192,15 +199,15 @@ export class CaveScene {
     const amethyst = new PBRMaterial(
       'amethyst quartz | preview specimen', s
     );
-    amethyst.albedoColor = new Color3(0.36, 0.18, 0.62);
+    amethyst.albedoColor = this.mineConfig.color;
     amethyst.roughness = 0.2;
     amethyst.metallic = 0.04;
-    amethyst.emissiveColor = new Color3(0.12, 0.045, 0.22);
+    amethyst.emissiveColor = this.mineConfig.light;
 
     const amethystLight = new PBRMaterial(
       'pale amethyst crystal facets', s
     );
-    amethystLight.albedoColor = new Color3(0.52, 0.34, 0.72);
+    amethystLight.albedoColor = this.mineConfig.pale;
     amethystLight.roughness = 0.16;
     amethystLight.metallic = 0.025;
     amethystLight.emissiveColor = new Color3(0.08, 0.035, 0.14);
@@ -208,7 +215,7 @@ export class CaveScene {
     const amethystDeep = new PBRMaterial(
       'deep violet amethyst facets', s
     );
-    amethystDeep.albedoColor = new Color3(0.22, 0.085, 0.42);
+    amethystDeep.albedoColor = this.mineConfig.deep;
     amethystDeep.roughness = 0.23;
     amethystDeep.metallic = 0.035;
     amethystDeep.emissiveColor = new Color3(0.09, 0.018, 0.17);
