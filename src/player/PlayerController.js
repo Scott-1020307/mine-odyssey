@@ -108,7 +108,7 @@ export class PlayerController {
         this.lastForwardTap=now;
       }
     };
-    this.keyUp=e=>this.keys.delete(e.code);
+    this.keyUp=e=>{this.keys.delete(e.code);if(e.code==='KeyS'||e.code==='ArrowDown')this.isRunning=false;};
     window.addEventListener('keydown',this.keyDown);window.addEventListener('keyup',this.keyUp);
     this.canvasClick=()=>{if(!this.isTouchDevice&&document.pointerLockElement!==this.game.canvas)this.game.canvas.requestPointerLock?.();};
     this.mouseMove=e=>{if(document.pointerLockElement===this.game.canvas)this.look(e.movementX,e.movementY);};
