@@ -7,7 +7,7 @@ export class PlayerController {
       throw new Error(`PlayerController received an invalid Babylon Scene: ${Object.prototype.toString.call(this.scene)}; getUniqueId=${typeof this.scene?.getUniqueId}`);
     }
     this.position=new Vector3(0,0,-36.4);this.yaw=0;this.pitch=0.02;
-    this.moveInput=new Vector3(0,0,0);this.walkSpeed=1.75;this.turnSpeed=0.78;this.moveVelocity=new Vector3(0,0,0);this.turnVelocity=0;this.lampOn=true;
+    this.moveInput=new Vector3(0,0,0);this.walkSpeed=1.75;this.runSpeed=3.65;this.turnSpeed=0.78;this.moveVelocity=new Vector3(0,0,0);this.turnVelocity=0;this.lastForwardTap=0;this.sprintUntil=0;this.sprinting=false;this.lampOn=true;
     this.createCamera();this.createFirstPersonHands();this.bindKeyboard();
     this.scene.onBeforeRenderObservable.add(()=>this.update());
   }
@@ -70,7 +70,9 @@ export class PlayerController {
       const right=new Vector3(forward.z,0,-forward.x);
       const movement=forward.scale(-input.z).add(right.scale(input.x));
       if(movement.lengthSquared()>1)movement.normalize();
-      const targetVelocity=movement.scale(this.walkSpeed);
+      const now=performance.now();
+      const running=this.keys?.has('ShiftLeft')||this.keys?.has('ShiftRight')||(this.sprinting&&now<this.sprintUntil);
+      const targetVelocity=movement.scale(running?this.runSpeed:this.walkSpeed);
       const blend=1-Math.exp(-dt*7.5);
       this.moveVelocity=Vector3.Lerp(this.moveVelocity,targetVelocity,blend);
       this.position.addInPlace(this.moveVelocity.scale(dt));
@@ -82,6 +84,7 @@ export class PlayerController {
       }
       this.position.z=Math.max(-39.35,Math.min(36.8,this.position.z));
     } else {
+      this.sprinting=false;
       this.moveVelocity=Vector3.Lerp(this.moveVelocity,Vector3.Zero(),1-Math.exp(-dt*10));
       this.position.addInPlace(this.moveVelocity.scale(dt));
     }
@@ -95,8 +98,17 @@ export class PlayerController {
   }
   bindKeyboard(){
     this.keys=new Set();
-    this.keyDown=e=>{this.keys.add(e.code);if(e.code==='KeyF')this.toggleLamp();};
-    this.keyUp=e=>this.keys.delete(e.code);
+    this.keyDown=e=>{
+      if(e.repeat)return;
+      this.keys.add(e.code);
+      if(e.code==='KeyF')this.toggleLamp();
+      if(e.code==='KeyW'||e.code==='ArrowUp'){
+        const now=performance.now();
+        if(now-this.lastForwardTap<330){this.sprinting=true;this.sprintUntil=now+2200;}
+        this.lastForwardTap=now;
+      }
+    };
+    this.keyUp=e=>{this.keys.delete(e.code);if(e.code==='KeyW'||e.code==='ArrowUp')this.sprinting=false;};
     window.addEventListener('keydown',this.keyDown);window.addEventListener('keyup',this.keyUp);
     this.canvasClick=()=>{if(!this.isTouchDevice&&document.pointerLockElement!==this.game.canvas)this.game.canvas.requestPointerLock?.();};
     this.mouseMove=e=>{if(document.pointerLockElement===this.game.canvas)this.look(e.movementX,e.movementY);};
@@ -114,6 +126,8 @@ export class PlayerController {
       if(this.keys.has('KeyQ'))x-=1;
       if(this.keys.has('KeyE'))x+=1;
       if(this.keys.has('KeyW')||this.keys.has('ArrowUp'))z-=1;
+      if(!z&&this.sprinting&&performance.now()<this.sprintUntil)z=-1;
+      if(this.sprinting&&performance.now()>=this.sprintUntil)this.sprinting=false;
       if(this.keys.has('KeyS')||this.keys.has('ArrowDown'))z+=1;
       if(x||z)this.setMoveInput(x,z);else if(!this.mobileMoving)this.setMoveInput(0,0);
     });
