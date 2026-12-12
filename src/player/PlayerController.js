@@ -6,13 +6,13 @@ export class PlayerController {
     if (!this.scene || typeof this.scene.getUniqueId !== 'function') {
       throw new Error(`PlayerController received an invalid Babylon Scene: ${Object.prototype.toString.call(this.scene)}; getUniqueId=${typeof this.scene?.getUniqueId}`);
     }
-    this.position=new Vector3(0,0,-16.4);this.yaw=0;this.pitch=0.02;
+    this.position=new Vector3(0,0,-36.4);this.yaw=0;this.pitch=0.02;
     this.moveInput=new Vector3(0,0,0);this.walkSpeed=2.65;this.lampOn=true;
     this.createCamera();this.createFirstPersonHands();this.bindKeyboard();
     this.scene.onBeforeRenderObservable.add(()=>this.update());
   }
   createCamera(){
-    this.camera=new UniversalCamera('first person explorer camera',new Vector3(0,1.66,-16.4),this.scene);
+    this.camera=new UniversalCamera('first person explorer camera',new Vector3(0,1.66,-36.4),this.scene);
     this.camera.minZ=.045;this.camera.fov=.92;this.camera.inertia=0;this.camera.speed=0;
     this.camera.checkCollisions=false;this.camera.inputs.clear();this.scene.activeCamera=this.camera;
     this.camera.rotation.set(this.pitch,this.yaw,0);
@@ -71,13 +71,13 @@ export class PlayerController {
       const movement=forward.scale(-input.z).add(right.scale(input.x));
       if(movement.lengthSquared()>1)movement.normalize();
       this.position.addInPlace(movement.scale(this.walkSpeed*dt));
-      if(this.position.z<24.2){this.position.x=Math.max(this.position.z < -10 ? -3.7 : -4,Math.min(this.position.z < -10 ? 3.7 : 4,this.position.x));this.position.z=Math.min(24.2,this.position.z);}
+      if(this.position.z<24.2){this.position.x=Math.max(this.position.z < -30 ? -3.7 : -4,Math.min(this.position.z < -30 ? 3.7 : 4,this.position.x));this.position.z=Math.min(24.2,this.position.z);}
       else{
         this.position.x=Math.max(-17.4,Math.min(17.4,this.position.x));
         this.position.z=Math.max(24.2,Math.min(36.8,this.position.z));
         if(Math.abs(this.position.x)>8.35)this.position.z=Math.max(29.65,Math.min(32.65,this.position.z));
       }
-      this.position.z=Math.max(-19.35,Math.min(36.8,this.position.z));
+      this.position.z=Math.max(-39.35,Math.min(36.8,this.position.z));
     }
     this.camera.position.set(this.position.x,1.66,this.position.z);
     this.camera.rotation.set(this.pitch,this.yaw,0);
