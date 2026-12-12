@@ -36,7 +36,7 @@ const journal=new JournalUI(mining);
 const save=new SaveManager();
 await save.open();
 const saved=await save.load();
-if(saved?.inventory?.length)mining.restoreInventory(saved.inventory);
+if(saved?.mine===selectedMine && saved?.inventory?.length)mining.restoreInventory(saved.inventory);
 mining.onInventoryChanged=async()=>{await save.save({inventory:mining.getInventory(),updatedAt:Date.now(),mine:selectedMine});};
 hud.attach();
 journal.attach();
