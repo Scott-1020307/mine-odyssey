@@ -2,7 +2,7 @@
 import { createCrystalPrism } from '../minerals/CrystalGeometry.js';
 import { createSurfaceTexture, createCrystalSurfaceTextures } from './SurfaceTextures.js';
 import {
-  Vector3, Color3, HemisphericLight, DirectionalLight, SpotLight,
+  Vector3, Color3, HemisphericLight, DirectionalLight, SpotLight, PointLight,
   MeshBuilder, PBRMaterial, Mesh, VertexData
 } from '@babylonjs/core';
 
