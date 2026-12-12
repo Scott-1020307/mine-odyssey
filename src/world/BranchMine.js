@@ -1,4 +1,5 @@
 import { Vector3, Color3, MeshBuilder, PBRMaterial, PointLight } from '@babylonjs/core';
+import { createSurfaceTexture } from './SurfaceTextures.js';
 
 export function buildBranchMine(scene) {
   const rock = new PBRMaterial('branch mine dark basalt', scene);
@@ -11,6 +12,16 @@ export function buildBranchMine(scene) {
   timber.albedoColor = new Color3(0.19, 0.105, 0.055); timber.roughness = 0.95;
   const railMat = new PBRMaterial('mine rail iron', scene);
   railMat.albedoColor = new Color3(0.22, 0.24, 0.25); railMat.metallic = 0.72; railMat.roughness = 0.42;
+  const rockMaps = createSurfaceTexture(scene, 'branch drift stone grain', 'rock');
+  rock.albedoTexture = rockMaps.albedo; rock.bumpTexture = rockMaps.bump; rock.bumpTexture.level = 0.36;
+  const dampMaps = createSurfaceTexture(scene, 'branch damp stone grain', 'rock');
+  damp.albedoTexture = dampMaps.albedo; damp.bumpTexture = dampMaps.bump; damp.bumpTexture.level = 0.42;
+  const floorMaps = createSurfaceTexture(scene, 'branch gravel texture', 'rock');
+  floorMat.albedoTexture = floorMaps.albedo; floorMat.bumpTexture = floorMaps.bump; floorMat.bumpTexture.level = 0.20;
+  const timberMaps = createSurfaceTexture(scene, 'branch timber grain', 'wood');
+  timber.albedoTexture = timberMaps.albedo; timber.bumpTexture = timberMaps.bump; timber.bumpTexture.level = 0.18;
+  const railMaps = createSurfaceTexture(scene, 'branch rail brushed metal', 'metal');
+  railMat.albedoTexture = railMaps.albedo; railMat.bumpTexture = railMaps.bump; railMat.bumpTexture.level = 0.08;
   const box = (name, w, h, d, x, y, z, mat, collision = true) => {
     const mesh = MeshBuilder.CreateBox(name, { width: w, height: h, depth: d }, scene);
     mesh.position.set(x, y, z); mesh.material = mat; mesh.checkCollisions = collision; mesh.isPickable = false; return mesh;
