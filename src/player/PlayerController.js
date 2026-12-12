@@ -68,7 +68,7 @@ export class PlayerController {
   }
   updateCamera() {
     const target = this.position.add(new Vector3(0,1.38,0));
-    const back = new Vector3(-Math.sin(this.yaw)*4.15, .62, -Math.cos(this.yaw)*4.15);
+    const back = new Vector3(-Math.sin(this.yaw)*4.15, .18 + this.pitch*.65, -Math.cos(this.yaw)*4.15);
     const desired = target.add(back);
     const direction = desired.subtract(target);
     const distance = direction.length();
