@@ -13,7 +13,7 @@ function valueNoise(x, y, scale, seed) {
 }
 
 export function createSurfaceTexture(scene, name, kind = 'rock') {
-  const size = 512;
+  const size = 256;
   const albedo = new DynamicTexture(name + ' albedo', { width: size, height: size }, scene, false);
   const bump = new DynamicTexture(name + ' height detail', { width: size, height: size }, scene, false);
   const a = albedo.getContext(), b = bump.getContext();
@@ -70,7 +70,7 @@ export function createSurfaceTexture(scene, name, kind = 'rock') {
  * remains in the PBR material so the same surface can serve several minerals.
  */
 export function createCrystalSurfaceTextures(scene, name = 'natural crystal skin') {
-  const size=512;
+  const size=256;
   const albedo=new DynamicTexture(name+' albedo',{width:size,height:size},scene,false);
   const roughness=new DynamicTexture(name+' roughness',{width:size,height:size},scene,false);
   const bump=new DynamicTexture(name+' micro relief',{width:size,height:size},scene,false);
