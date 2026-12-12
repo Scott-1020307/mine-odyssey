@@ -4,7 +4,7 @@ import { SoundManager } from '../audio/SoundManager.js';
 export class MiningSystem {
   constructor(game, player, cave) {
     this.game = game; this.player = player; this.cave = cave;
-    this.samples = 0; this.inventory = []; this.fragments = []; this.nextSampleId = 1;
+    this.mineralName = cave.mineConfig?.name || '紫水晶'; this.samples = 0; this.inventory = []; this.fragments = []; this.nextSampleId = 1;
     this.onInventoryChanged = null; this.swinging = false; this.sound = new SoundManager();
     this.createHammer(); this.createImpactMaterial(); this.bindInput(); this.updateCounter();
   }
@@ -46,8 +46,8 @@ export class MiningSystem {
     const hit = this.game.scene.pickWithRay(ray, m => m.metadata?.kind === 'mineral' && m.isPickable);
     if (hit?.hit && hit.pickedMesh) this.damageCluster(hit.pickedMesh.metadata.cluster, hit.pickedPoint);
     else {
-      const hint = document.getElementById('hint'); hint.textContent = '沒有敲到礦物，請瞄準紫晶晶體';
-      setTimeout(() => { if (hint.textContent.startsWith('沒有敲到')) hint.textContent = '瞄準紫晶並敲擊 3 次'; }, 1100);
+      const hint = document.getElementById('hint'); hint.textContent = `沒有敲到礦物，請瞄準${this.mineralName}晶體`;
+      setTimeout(() => { if (hint.textContent.startsWith('沒有敲到')) hint.textContent = `瞄準${this.mineralName}並敲擊 3 次`; }, 1100);
     }
   }
   damageCluster(cluster, point) {
@@ -57,7 +57,7 @@ export class MiningSystem {
       hint.textContent = `紫晶表面出現裂痕（${cluster.hits}/${cluster.maxHits}）`; this.spawnImpact(point); this.sound.crystalCrack();
     } else {
       cluster.active = false; cluster.members.forEach(m => m.dispose()); this.spawnFragments(point); this.sound.crystalCrack();
-      hint.textContent = '紫晶已敲落！靠近樣本按 E 拾取，或點擊「拾取」'; this.spawnSample(point);
+      hint.textContent = `${this.mineralName}已敲落！靠近樣本按 E 拾取，或點擊「拾取」`; this.spawnSample(point);
     }
   }
   spawnImpact(point) {
@@ -77,9 +77,9 @@ export class MiningSystem {
   spawnSample(point) {
     const s = this.game.scene, sample = MeshBuilder.CreatePolyhedron('collectible amethyst specimen', { type: 2, size: .22 }, s);
     sample.position = point.add(new Vector3(0, -.42, .15));
-    const mat = new StandardMaterial('specimen purple material', s); mat.diffuseColor = new Color3(.40, .20, .68); mat.emissiveColor = new Color3(.045, .012, .08);
+    const mat = new StandardMaterial('specimen purple material', s); mat.diffuseColor = this.cave.mineConfig.color.clone(); mat.emissiveColor = this.cave.mineConfig.light.clone().scale(.25);
     sample.material = mat; sample.isPickable = false; this.sample = sample;
-    sample.metadata = { sampleId: this.nextSampleId++, name: '紫水晶', formula: 'SiO₂' };
+    sample.metadata = { sampleId: this.nextSampleId++, name: this.mineralName, formula: 'SiO₂' };
     const spin = () => { if (sample.isDisposed()) return; sample.rotation.y += .012; sample.position.y += Math.sin(performance.now() * .002) * .0007; requestAnimationFrame(spin); };
     spin();
   }
@@ -88,7 +88,7 @@ export class MiningSystem {
     const distance = Vector3.Distance(this.player.position, this.sample.position), hint = document.getElementById('hint');
     if (distance > 3.2) { hint.textContent = '再靠近一點才能拾取紫水晶樣本'; return; }
     this.sample.dispose(); this.sample = null; this.samples++; this.sound.pickup();
-    this.inventory.push({ id: this.nextSampleId - 1, name: '紫水晶', formula: 'SiO₂', family: '石英族', hardness: '7', system: '三方晶系', lustre: '玻璃光澤', streak: '白色', origin: '常見於火山岩氣孔或晶洞，含矽流體在空腔中逐漸沉澱、生長' });
+    this.inventory.push({ id: this.nextSampleId - 1, name: this.mineralName, formula: 'SiO₂', family: '石英族', hardness: '7', system: '三方晶系', lustre: '玻璃光澤', streak: '白色', origin: '常見於火山岩氣孔或晶洞，含矽流體在空腔中逐漸沉澱、生長' });
     this.updateCounter(); if (this.onInventoryChanged) this.onInventoryChanged(); hint.textContent = '已採集紫水晶！圖鑑資料將在下一階段解鎖。';
   }
   getInventory() { return this.inventory.map(item => ({ ...item })); }
@@ -97,10 +97,10 @@ export class MiningSystem {
     this.nextSampleId = this.inventory.reduce((max, item) => Math.max(max, Number(item.id) || 0), 0) + 1; this.updateCounter();
   }
   updateCounter() {
-    document.getElementById('inventory-counter').textContent = `紫水晶樣本：${this.samples}`;
+    document.getElementById('inventory-counter').textContent = `${this.mineralName}樣本：${this.samples}`;
     document.getElementById('bag-count').textContent = this.samples;
     const progress = document.getElementById('objective-progress'), objective = document.getElementById('objective-text');
     if (progress) progress.textContent = `${Math.min(this.samples, 1)} / 1 樣本`;
-    if (objective) objective.textContent = this.samples > 0 ? '完成：取得第一份紫水晶樣本' : '尋找並採集紫晶礦脈';
+    if (objective) objective.textContent = this.samples > 0 ? `完成：取得第一份${this.mineralName}樣本` : this.cave.mineConfig.objective;
   }
 }
