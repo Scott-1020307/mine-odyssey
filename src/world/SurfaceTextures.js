@@ -31,7 +31,7 @@ export function createSurfaceTexture(scene, name, kind = 'rock') {
       const fissure=Math.pow(Math.max(0,1-Math.abs(valueNoise(x,y,20,41)-.5)*5),8);
       h += strata*.13 + grain*.11 - fissure*.075 - fracture*.11 + (pits-.12)*.10;
     } else if(kind==='wood') {
-      h += Math.sin(y*.035 + valueNoise(x,y,70,13)*1.8)*.11 + grain*.025;
+      h += Math.sin(y*.035 + valueNoise(x,y,70,13)*1.8)*.14 + grain*.055 + micro*.025;
     } else if(kind==='metal') {
       h += Math.sin(x*.014 + valueNoise(x,y,45,17)*.4)*.025 + grain*.015;
     } else {
@@ -93,7 +93,8 @@ export function createCrystalSurfaceTextures(scene, name = 'natural crystal skin
     const p=i*4;
     const cloudy= Math.max(.58,Math.min(1.0,.84+field[i]*.18));
     const deposit=dust && hash(x,y,151)>.62 ? .72 : 1;
-    const tone=cloudy*deposit;
+    const micro=valueNoise(x,y,2.2,173)-.5;
+    const tone=Math.max(.48,Math.min(1,cloudy*deposit+micro*.10));
     ai.data[p]=Math.round(255*tone);
     ai.data[p+1]=Math.round(255*tone);
     ai.data[p+2]=Math.round(255*tone);
