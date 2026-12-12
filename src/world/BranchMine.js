@@ -3,23 +3,23 @@ import { createSurfaceTexture } from './SurfaceTextures.js';
 
 export function buildBranchMine(scene) {
   const rock = new PBRMaterial('branch mine dark basalt', scene);
-  rock.albedoColor = new Color3(0.105, 0.12, 0.125); rock.roughness = 0.98;
+  rock.albedoColor = new Color3(0.27, 0.29, 0.30); rock.roughness = 0.98;
   const damp = new PBRMaterial('branch mine damp basalt', scene);
-  damp.albedoColor = new Color3(0.065, 0.078, 0.082); damp.roughness = 0.72;
+  damp.albedoColor = new Color3(0.19, 0.21, 0.22); damp.roughness = 0.72;
   const floorMat = new PBRMaterial('branch mine compacted gravel', scene);
-  floorMat.albedoColor = new Color3(0.17, 0.155, 0.135); floorMat.roughness = 1;
+  floorMat.albedoColor = new Color3(0.29, 0.27, 0.24); floorMat.roughness = 1;
   const timber = new PBRMaterial('branch mine old timber', scene);
   timber.albedoColor = new Color3(0.19, 0.105, 0.055); timber.roughness = 0.95;
   const railMat = new PBRMaterial('mine rail iron', scene);
   railMat.albedoColor = new Color3(0.22, 0.24, 0.25); railMat.metallic = 0.72; railMat.roughness = 0.42;
   const rockMaps = createSurfaceTexture(scene, 'branch drift stone grain', 'rock');
-  rock.albedoTexture = rockMaps.albedo; rock.bumpTexture = rockMaps.bump; rock.bumpTexture.level = 0.36;
+  rock.albedoTexture = rockMaps.albedo; rock.bumpTexture = rockMaps.bump; rock.bumpTexture.level = 0.10;
   const dampMaps = createSurfaceTexture(scene, 'branch damp stone grain', 'rock');
-  damp.albedoTexture = dampMaps.albedo; damp.bumpTexture = dampMaps.bump; damp.bumpTexture.level = 0.42;
+  damp.albedoTexture = dampMaps.albedo; damp.bumpTexture = dampMaps.bump; damp.bumpTexture.level = 0.12;
   const floorMaps = createSurfaceTexture(scene, 'branch gravel texture', 'rock');
-  floorMat.albedoTexture = floorMaps.albedo; floorMat.bumpTexture = floorMaps.bump; floorMat.bumpTexture.level = 0.20;
+  floorMat.albedoTexture = floorMaps.albedo; floorMat.bumpTexture = floorMaps.bump; floorMat.bumpTexture.level = 0.05;
   const timberMaps = createSurfaceTexture(scene, 'branch timber grain', 'wood');
-  timber.albedoTexture = timberMaps.albedo; timber.bumpTexture = timberMaps.bump; timber.bumpTexture.level = 0.18;
+  timber.albedoTexture = timberMaps.albedo; timber.bumpTexture = timberMaps.bump; timber.bumpTexture.level = 0.10;
   const railMaps = createSurfaceTexture(scene, 'branch rail brushed metal', 'metal');
   railMat.albedoTexture = railMaps.albedo; railMat.bumpTexture = railMaps.bump; railMat.bumpTexture.level = 0.08;
   const box = (name, w, h, d, x, y, z, mat, collision = true) => {
