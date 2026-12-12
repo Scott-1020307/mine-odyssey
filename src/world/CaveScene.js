@@ -117,7 +117,7 @@ function makeUnevenFloor(scene, material) {
     for (let x = 0; x < nX; x++) {
       const a = z * (nX + 1) + x;
       const b = a + nX + 1;
-      indices.push(a, a + 1, b, a + 1, b + 1, b);
+      indices.push(a, b, a + 1, a + 1, b, b + 1);
     }
   }
 
@@ -206,6 +206,7 @@ export class CaveScene {
     const wood = new PBRMaterial('weathered mine timber', s);
     wood.albedoColor = new Color3(0.27, 0.15, 0.075);
     wood.roughness = 0.92;
+    for (const material of [basalt, wetBasalt, floorMat, wood]) material.maxSimultaneousLights = 16;
     
     // Outdoor mine yard: the cabin sits in daylight, clearly outside the cave.
     const sky = MeshBuilder.CreateSphere('open mountain sky dome', { diameter: 220, segments: 16 }, s);
@@ -325,7 +326,7 @@ export class CaveScene {
     }
 
     // 岩壁突出結構
-    for (let i = 0; i < 14; i++) {
+    for (let i = 0; i < 10; i++) {
       const side = i % 2 === 0 ? -1 : 1;
       const z = -7 + (i * 1.37) % 30;
 
@@ -352,31 +353,9 @@ export class CaveScene {
       b.checkCollisions = true;
     }
 
-    // Larger fractured rock plates embedded into the roof and shoulders.
-    // They break the smooth tube silhouette and create real overlapping cave relief.
-    for(let i=0;i<78;i++){
-      const z=-8.2+(i*7.31)%31.0;
-      const band=i%3;
-      let x,y;
-      if(band===0){
-        const side=i%2===0?-1:1;
-        x=side*(3.68+((i*5)%7)*.075);
-        y=.45+((i*11)%19)*.16;
-      }else{
-        const angle=.34+((i*17)%24)/24*2.46;
-        x=Math.cos(angle)*3.95;
-        y=.16+Math.sin(angle)*2.83;
-      }
-      const size=.28+((i*13)%9)*.085;
-      const slab=MeshBuilder.CreatePolyhedron('fractured cave wall plate '+i,{type:(i%4)+1,size},s);
-      slab.position.set(x,y,z);
-      slab.scaling.set(.72+((i*3)%5)*.24,.62+((i*7)%6)*.22,.48+((i*11)%5)*.20);
-      slab.rotation.set(i*.31,i*.73,i*.19);
-      slab.material=i%5===0?basalt:wetBasalt;
-      slab.isPickable=false;
-    }
+    // The displaced continuous roof is the primary silhouette; avoid detached floating plates.
     // A broken scree apron at the base of the walls; keep the centre track open.
-    for(let i=0;i<110;i++){
+    for(let i=0;i<64;i++){
       const side=i%2===0?-1:1;
       const size=.09+((i*7)%8)*.055;
       const stone=MeshBuilder.CreatePolyhedron('angular cave floor scree '+i,{type:(i%3)+1,size},s);
@@ -413,14 +392,14 @@ export class CaveScene {
       const core = MeshBuilder.CreateSphere('golden torch flame core '+i,{diameter:.13,segments:8},s);
       core.position.set(x,2.86,z-.025); core.scaling.y=1.45; core.material=flameCore;
       const light = new PointLight('warm torch pool '+i,new Vector3(x,2.92,z),s);
-      light.diffuse=new Color3(1,.52,.25); light.intensity=1.85; light.range=13;
+      light.diffuse=new Color3(1,.52,.25); light.intensity=2.6; light.range=15;
       torchLights.push({light,flame,core,phase:i*1.7});
     }
     s.onBeforeRenderObservable.add(()=>{
       const t=performance.now()*.006;
       torchLights.forEach(o=>{
         const flicker=.90+Math.sin(t+o.phase)*.065+Math.sin(t*2.3+o.phase)*.035;
-        o.light.intensity=1.85*flicker;
+        o.light.intensity=2.6*flicker;
         o.flame.scaling.y=1.45+Math.sin(t*1.7+o.phase)*.13;
         o.core.scaling.y=1.35+Math.sin(t*2.1+o.phase)*.12;
       });
@@ -485,7 +464,7 @@ export class CaveScene {
     }
 
     // Heavy irregular rubble banks along both sides, leaving a walkable central track.
-    for (let i = 0; i < 150; i++) {
+    for (let i = 0; i < 72; i++) {
       const side = i % 2 === 0 ? -1 : 1;
       const size = .12 + ((i * 7) % 9) * .055;
       const rock = MeshBuilder.CreatePolyhedron('angular mine scree fragment ' + i, { type: (i % 3) + 1, size }, s);
@@ -497,7 +476,7 @@ export class CaveScene {
     }
 
     // 地面碎石
-    for (let i = 0; i < 95; i++) {
+    for (let i = 0; i < 48; i++) {
       const side = i % 2 === 0 ? -1 : 1;
       const z = -8 + (i * 0.37) % 30;
 
