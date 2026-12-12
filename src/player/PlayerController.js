@@ -7,7 +7,7 @@ export class PlayerController {
       throw new Error(`PlayerController received an invalid Babylon Scene: ${Object.prototype.toString.call(this.scene)}; getUniqueId=${typeof this.scene?.getUniqueId}`);
     }
     this.position=new Vector3(0,0,-36.4);this.yaw=0;this.pitch=0.02;
-    this.moveInput=new Vector3(0,0,0);this.walkSpeed=2.65;this.lampOn=true;
+    this.moveInput=new Vector3(0,0,0);this.walkSpeed=2.65;this.turnSpeed=1.85;this.lampOn=true;
     this.createCamera();this.createFirstPersonHands();this.bindKeyboard();
     this.scene.onBeforeRenderObservable.add(()=>this.update());
   }
@@ -98,9 +98,14 @@ export class PlayerController {
     this.game.canvas.addEventListener('click',this.canvasClick);
     document.addEventListener('mousemove',this.mouseMove);
     this.scene.onBeforeRenderObservable.add(()=>{
+      // A/D and arrow keys rotate the explorer; Q/E provide optional strafing.
+      const dt=Math.min(this.game.engine.getDeltaTime()/1000,.05);
+      const turn=(this.keys.has('KeyA')||this.keys.has('ArrowLeft')? -1:0)
+        +(this.keys.has('KeyD')||this.keys.has('ArrowRight')? 1:0);
+      this.yaw += turn*this.turnSpeed*dt;
       let x=0,z=0;
-      if(this.keys.has('KeyA')||this.keys.has('ArrowLeft'))x-=1;
-      if(this.keys.has('KeyD')||this.keys.has('ArrowRight'))x+=1;
+      if(this.keys.has('KeyQ'))x-=1;
+      if(this.keys.has('KeyE'))x+=1;
       if(this.keys.has('KeyW')||this.keys.has('ArrowUp'))z-=1;
       if(this.keys.has('KeyS')||this.keys.has('ArrowDown'))z+=1;
       if(x||z)this.setMoveInput(x,z);else if(!this.mobileMoving)this.setMoveInput(0,0);
