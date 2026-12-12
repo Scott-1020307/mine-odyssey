@@ -1,4 +1,4 @@
-import { Vector3, Color3, MeshBuilder, StandardMaterial, PBRMaterial } from '@babylonjs/core';
+import { Vector3, Color3, MeshBuilder, StandardMaterial, PBRMaterial, TransformNode } from '@babylonjs/core';
 import { SoundManager } from '../audio/SoundManager.js';
 
 export class MiningSystem {
