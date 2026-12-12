@@ -283,6 +283,9 @@ export class CaveScene {
       crystalMat.roughnessTexture=crystalMaps.roughness;
       crystalMat.bumpTexture=crystalMaps.bump;
       crystalMat.bumpTexture.level=.035;
+      crystalMat.subSurface.isTranslucencyEnabled=true;
+      crystalMat.subSurface.translucencyIntensity=.22;
+      crystalMat.subSurface.useAlbedoToTintTranslucency=true;
     }
 
     // 建立洞穴
