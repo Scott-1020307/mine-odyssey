@@ -21,15 +21,15 @@ export class PlayerController {
       mat.bumpTexture.level = textureKind === 'metal' ? 0.16 : 0.28;
       return mat;
     };
-    const jacket = makeMat('explorer weatherproof jacket', new Color3(0.22, 0.29, 0.27), .94, 'fabric');
-    const trousers = makeMat('explorer reinforced trousers', new Color3(0.10, 0.13, 0.14), .96, 'fabric');
+    const jacket = makeMat('explorer weatherproof jacket', new Color3(0.34, 0.43, 0.38), .94, 'fabric');
+    const trousers = makeMat('explorer reinforced trousers', new Color3(0.20, 0.24, 0.24), .96, 'fabric');
     const skin = new PBRMaterial('explorer face material', s); skin.albedoColor = new Color3(.48,.34,.25); skin.roughness=.9;
-    const pack = makeMat('explorer canvas backpack', new Color3(.25,.16,.09), .98, 'fabric');
+    const pack = makeMat('explorer canvas backpack', new Color3(.39,.26,.15), .98, 'fabric');
     const helmet = makeMat('explorer safety helmet', new Color3(.72,.49,.16), .38, 'metal');
     const metal = makeMat('explorer equipment metal', new Color3(.30,.34,.35), .32, 'metal');
     const bootMat = makeMat('explorer leather boots', new Color3(.10,.075,.055), .72, 'fabric');
     const capsule = (name, height, radius, parent, pos, mat) => {
-      const m=MeshBuilder.CreateCapsule(name,{height,radius, tessellation:12},s);
+      const m=MeshBuilder.CreateCapsule(name,{height,radius, tessellation:20},s);
       m.parent=parent; m.position.copyFrom(pos); m.material=mat; return m;
     };
     capsule('explorer torso',1.0,.27,this.root,new Vector3(0,1.10,0),jacket);
@@ -45,8 +45,14 @@ export class PlayerController {
     const lensMat=new PBRMaterial('helmet lamp lens',s); lensMat.albedoColor=new Color3(.95,.83,.55); lensMat.emissiveColor=new Color3(.8,.56,.24);
     const lens=MeshBuilder.CreateSphere('helmet lamp lens',{diameter:.075,segments:12},s);
     lens.parent=this.root; lens.position.set(0,2.015,.31); lens.material=lensMat;
-    const backpackMesh=MeshBuilder.CreateBox('explorer backpack',{width:.52,height:.66,depth:.28},s);
-    backpackMesh.parent=this.root; backpackMesh.position.set(0,1.18,-.30); backpackMesh.material=pack;
+    const backpackMesh=MeshBuilder.CreateCapsule('rounded expedition backpack',{height:.72,radius:.23,tessellation:16},s);
+    backpackMesh.parent=this.root; backpackMesh.position.set(0,1.18,-.30); backpackMesh.scaling.z=.72; backpackMesh.material=pack;
+    for(const side of [-1,1]){
+      const pouch=MeshBuilder.CreateCapsule('backpack side pouch '+side,{height:.30,radius:.095,tessellation:12},s);
+      pouch.parent=this.root; pouch.position.set(side*.27,1.12,-.28); pouch.scaling.z=.82; pouch.material=pack;
+    }
+    const rolledBedroll=MeshBuilder.CreateCylinder('backpack bedroll',{height:.48,diameter:.15,tessellation:16},s);
+    rolledBedroll.parent=this.root; rolledBedroll.rotation.z=Math.PI/2; rolledBedroll.position.set(0,1.48,-.34); rolledBedroll.material=bootMat;
     for (const side of [-1,1]) {
       capsule('explorer leg '+side,.78,.125,this.root,new Vector3(side*.145,.43,0),trousers);
       capsule('explorer boot '+side,.30,.13,this.root,new Vector3(side*.145,.16,.055),bootMat);
