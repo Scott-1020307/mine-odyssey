@@ -130,7 +130,10 @@ export class CaveScene {
 
     s.fogMode = 3;
     s.fogColor = new Color3(0.022, 0.03, 0.034);
-    s.fogDensity = 0.014;
+    s.fogDensity = 0.0065;
+    s.imageProcessingConfiguration.toneMappingEnabled = true;
+    s.imageProcessingConfiguration.exposure = 1.45;
+    s.imageProcessingConfiguration.contrast = 1.18;
 
     // 洞穴環境光
     const hemi = new HemisphericLight(
@@ -139,8 +142,8 @@ export class CaveScene {
       s
     );
 
-    hemi.intensity = 0.62;
-    hemi.diffuse = new Color3(0.46, 0.50, 0.54);
+    hemi.intensity = 1.05;
+    hemi.diffuse = new Color3(0.62, 0.66, 0.70);
     hemi.groundColor = new Color3(0.055, 0.05, 0.045);
 
     // 洞口微弱自然光
@@ -151,22 +154,22 @@ export class CaveScene {
     );
 
     entrance.position = new Vector3(0, 5, -10);
-    entrance.intensity = 0.32;
+    entrance.intensity = 0.48;
     entrance.diffuse = new Color3(0.58, 0.66, 0.72);
 
     // 岩石材質
     const basalt = new PBRMaterial('basalt | matte mineral surface', s);
-    basalt.albedoColor = new Color3(0.19, 0.205, 0.205);
+    basalt.albedoColor = new Color3(0.34, 0.35, 0.34);
     basalt.roughness = 0.96;
     basalt.metallic = 0.015;
 
     const wetBasalt = new PBRMaterial('basalt | damp dark surface', s);
-    wetBasalt.albedoColor = new Color3(0.075, 0.09, 0.095);
+    wetBasalt.albedoColor = new Color3(0.22, 0.245, 0.25);
     wetBasalt.roughness = 0.68;
     wetBasalt.metallic = 0.07;
 
     const floorMat = new PBRMaterial('fine gravel and dust', s);
-    floorMat.albedoColor = new Color3(0.20, 0.185, 0.16);
+    floorMat.albedoColor = new Color3(0.34, 0.31, 0.27);
     floorMat.roughness = 1;
 
     const wood = new PBRMaterial('weathered mine timber', s);
@@ -175,13 +178,13 @@ export class CaveScene {
     
     // Tileable procedural detail maps: mineral grain, damp rock pores and timber fibres.
     const basaltMaps = createSurfaceTexture(s, 'basalt strata', 'rock');
-    basalt.albedoTexture = basaltMaps.albedo; basalt.bumpTexture = basaltMaps.bump; basalt.bumpTexture.level = 0.34;
+    basalt.albedoTexture = basaltMaps.albedo; basalt.bumpTexture = basaltMaps.bump; basalt.bumpTexture.level = 0.16;
     const wetMaps = createSurfaceTexture(s, 'wet basalt grain', 'rock');
-    wetBasalt.albedoTexture = wetMaps.albedo; wetBasalt.bumpTexture = wetMaps.bump; wetBasalt.bumpTexture.level = 0.42;
+    wetBasalt.albedoTexture = wetMaps.albedo; wetBasalt.bumpTexture = wetMaps.bump; wetBasalt.bumpTexture.level = 0.19;
     const floorMaps = createSurfaceTexture(s, 'gravel fine grain', 'rock');
-    floorMat.albedoTexture = floorMaps.albedo; floorMat.bumpTexture = floorMaps.bump; floorMat.bumpTexture.level = 0.22;
+    floorMat.albedoTexture = floorMaps.albedo; floorMat.bumpTexture = floorMaps.bump; floorMat.bumpTexture.level = 0.08;
     const woodMaps = createSurfaceTexture(s, 'aged timber fibre', 'wood');
-    wood.albedoTexture = woodMaps.albedo; wood.bumpTexture = woodMaps.bump; wood.bumpTexture.level = 0.20;
+    wood.albedoTexture = woodMaps.albedo; wood.bumpTexture = woodMaps.bump; wood.bumpTexture.level = 0.12;
 
     // 紫水晶材質
     const amethyst = new PBRMaterial(
@@ -226,20 +229,20 @@ export class CaveScene {
 
       const b = MeshBuilder.CreatePolyhedron(
         'basalt wall outcrop ' + i,
-        { type: i % 3 === 0 ? 2 : 1, size: 0.58 + (i % 5) * 0.19 },
+        { type: 2, size: 0.36 + (i % 5) * 0.10 },
         s
       );
 
       b.position = new Vector3(
-        side * (4.05 + (i % 3) * 0.16),
-        0.38 + (i % 6) * 0.43,
+        side * (4.18 + (i % 3) * 0.12),
+        0.28 + (i % 6) * 0.38,
         z
       );
 
       b.scaling = new Vector3(
-        0.65 + (i % 3) * 0.3,
-        0.8 + (i % 4) * 0.24,
-        0.75 + (i % 2) * 0.35
+        0.72 + (i % 3) * 0.18,
+        0.72 + (i % 4) * 0.18,
+        0.82 + (i % 2) * 0.16
       );
 
       b.rotation = new Vector3(i * 0.23, i * 0.67, i * 0.17);
@@ -248,17 +251,17 @@ export class CaveScene {
     }
 
     // 天花板岩刺
-    for (let i = 0; i < 26; i++) {
+    for (let i = 0; i < 14; i++) {
       const x = -3.8 + ((i * 13) % 77) / 10;
       const z = -7 + (i * 1.17) % 29;
 
       const tooth = MeshBuilder.CreateCylinder(
         'ceiling basalt tooth ' + i,
         {
-          height: 0.55 + (i % 5) * 0.22,
-          diameterTop: 0.025,
-          diameterBottom: 0.34 + (i % 3) * 0.08,
-          tessellation: 5
+          height: 0.32 + (i % 5) * 0.13,
+          diameterTop: 0.018,
+          diameterBottom: 0.20 + (i % 3) * 0.045,
+          tessellation: 7
         },
         s
       );
@@ -440,8 +443,8 @@ export class CaveScene {
     );
 
     this.headlamp.diffuse = new Color3(1, 0.88, 0.70);
-    this.headlamp.intensity = 5.2;
-    this.headlamp.range = 30;
+    this.headlamp.intensity = 8.2;
+    this.headlamp.range = 38;
 
     // 洞穴邊界
     const back = MeshBuilder.CreateBox(
