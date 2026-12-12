@@ -14,7 +14,7 @@ export class PlayerController {
   createCamera(){
     this.camera=new UniversalCamera('first person explorer camera',new Vector3(0,1.66,-36.4),this.scene);
     this.camera.minZ=.045;this.camera.fov=.92;this.camera.inertia=0;this.camera.speed=0;
-    this.camera.checkCollisions=false;this.camera.inputs.clear();this.scene.activeCamera=this.camera;
+    this.camera.checkCollisions=true;this.camera.ellipsoid=new Vector3(.34,.82,.34);this.camera.ellipsoidOffset=new Vector3(0,.02,0);this.camera.applyGravity=false;this.camera.inputs.clear();this.scene.activeCamera=this.camera;
     this.camera.rotation.set(this.pitch,this.yaw,0);
   }
   createFirstPersonHands(){
@@ -75,9 +75,16 @@ export class PlayerController {
       const targetVelocity=movement.scale(running?this.runSpeed:this.walkSpeed);
       const blend=1-Math.exp(-dt*7.5);
       this.moveVelocity=Vector3.Lerp(this.moveVelocity,targetVelocity,blend);
-      this.position.addInPlace(this.moveVelocity.scale(dt));
-      if(this.position.z<24.2){this.position.x=Math.max(this.position.z < -30 ? -3.7 : -4,Math.min(this.position.z < -30 ? 3.7 : 4,this.position.x));this.position.z=Math.min(24.2,this.position.z);}
-      else{
+      // Move through Babylon's collision solver instead of teleporting the camera
+      // through walls and rock meshes with direct position arithmetic.
+      this.camera.position.copyFrom(this.position);
+      const step=this.moveVelocity.scale(dt);
+      this.camera.moveWithCollisions(step);
+      this.position.copyFrom(this.camera.position);
+      if(this.position.z<24.2){
+        this.position.x=Math.max(this.position.z < -30 ? -3.7 : -3.78,Math.min(this.position.z < -30 ? 3.7 : 3.78,this.position.x));
+        this.position.z=Math.min(24.2,this.position.z);
+      } else {
         this.position.x=Math.max(-17.4,Math.min(17.4,this.position.x));
         this.position.z=Math.max(24.2,Math.min(36.8,this.position.z));
         if(Math.abs(this.position.x)>8.35)this.position.z=Math.max(29.65,Math.min(32.65,this.position.z));
@@ -86,7 +93,9 @@ export class PlayerController {
     } else {
       this.sprinting=false;
       this.moveVelocity=Vector3.Lerp(this.moveVelocity,Vector3.Zero(),1-Math.exp(-dt*10));
-      this.position.addInPlace(this.moveVelocity.scale(dt));
+      this.camera.position.copyFrom(this.position);
+      this.camera.moveWithCollisions(this.moveVelocity.scale(dt));
+      this.position.copyFrom(this.camera.position);
     }
     this.camera.position.set(this.position.x,1.66,this.position.z);
     this.camera.rotation.set(this.pitch,this.yaw,0);
