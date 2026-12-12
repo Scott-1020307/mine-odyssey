@@ -158,7 +158,7 @@ export class CaveScene {
       quartz: { name: '白水晶', objective: '尋找石英晶簇', color: new Color3(0.70,0.74,0.78), light: new Color3(0.16,0.18,0.20), pale: new Color3(0.88,0.90,0.92), deep: new Color3(0.42,0.48,0.54) },
       citrine: { name: '黃水晶', objective: '尋找金黃色晶簇', color: new Color3(0.78,0.48,0.16), light: new Color3(0.20,0.09,0.025), pale: new Color3(0.96,0.72,0.32), deep: new Color3(0.48,0.25,0.07) }
     }[mineId] || null;
-    if (!this.mineConfig) throw new Error('Unknown mine selection: ' + mineId);
+    if (!this.mineConfig) throw new Error('Unknown expedition profile: ' + mineId);
     this.scene = game.scene;
     this.camera = null;
     this.headlamp = null;
@@ -511,6 +511,74 @@ export class CaveScene {
     this.headlamp.intensity = 8.2;
     this.headlamp.range = 38;
 
+    // 礦區旁的常駐小屋：玩家從有生活家具的安全屋出發，再走向礦道。
+    const cabinFloor = new PBRMaterial('cabin worn timber floor', s);
+    cabinFloor.albedoColor = new Color3(0.25, 0.18, 0.12); cabinFloor.roughness = 0.88;
+    const cabinWall = new PBRMaterial('cabin aged pine wall', s);
+    cabinWall.albedoColor = new Color3(0.34, 0.27, 0.19); cabinWall.roughness = 0.94;
+    const fabric = new PBRMaterial('cabin canvas upholstery', s);
+    fabric.albedoColor = new Color3(0.28, 0.31, 0.27); fabric.roughness = 1;
+    const leather = new PBRMaterial('cabin worn leather', s);
+    leather.albedoColor = new Color3(0.20, 0.12, 0.07); leather.roughness = .9;
+    const metal = new PBRMaterial('cabin aged iron', s);
+    metal.albedoColor = new Color3(.19,.21,.20); metal.metallic=.65; metal.roughness=.48;
+    const cabinBox=(name,w,h,d,x,y,z,mat)=>{
+      const m=MeshBuilder.CreateBox(name,{width:w,height:h,depth:d},s);
+      m.position.set(x,y,z);m.material=mat;m.isPickable=false;return m;
+    };
+    cabinBox('field cabin floor',8.4,.22,10.2,0,-.20,-15.0,cabinFloor);
+    cabinBox('field cabin ceiling',8.5,.22,10.2,0,3.45,-15.0,cabinWall);
+    cabinBox('field cabin rear wall',8.4,3.5,.22,0,1.55,-20.05,cabinWall);
+    cabinBox('field cabin left wall',.22,3.5,10.2,-4.1,1.55,-15.0,cabinWall);
+    cabinBox('field cabin right wall',.22,3.5,10.2,4.1,1.55,-15.0,cabinWall);
+    // Front wall is split around a wide open doorway leading directly to the mine tunnel.
+    cabinBox('cabin front wall left',2.65,3.5,.22,-2.85,1.55,-9.95,cabinWall);
+    cabinBox('cabin front wall right',2.65,3.5,.22,2.85,1.55,-9.95,cabinWall);
+    cabinBox('cabin doorway lintel',3.1,.55,.24,0,3.02,-9.95,cabinWall);
+    // Bed, mattress, folded blanket and bedside crate.
+    cabinBox('cabin bed frame',2.15,.32,1.15,-2.65,.05,-17.7,leather);
+    cabinBox('cabin mattress',2.05,.20,1.05,-2.65,.30,-17.7,fabric);
+    cabinBox('folded field blanket',1.35,.08,.78,-2.65,.43,-17.78,leather);
+    cabinBox('bedside storage crate',.62,.55,.62,-1.18,.08,-18.15,cabinWall);
+    // Work table, stool and mineral shelves.
+    cabinBox('cabin work table top',1.8,.12,.9,1.85,.92,-16.6,cabinWall);
+    for(const x of [1.12,2.58])for(const z of [-16.92,-16.28])cabinBox('work table leg',.10,.9,.10,x,.43,z,metal);
+    cabinBox('cabin stool seat',.62,.14,.62,1.65,.47,-15.25,leather);
+    for(const x of [1.4,1.9])cabinBox('stool leg',.07,.46,.07,x,.22,-15.25,metal);
+    cabinBox('mineral specimen shelf',.22,2.35,2.0,3.72,1.55,-18.55,cabinWall);
+    for(const y of [.72,1.42,2.12])cabinBox('specimen shelf board',.52,.08,1.85,3.48,y,-18.55,cabinFloor);
+    // Warm practical ceiling lamp and a small wall lantern.
+    const cabinLight=new PointLight('warm cabin ceiling lamp',new Vector3(0,2.95,-15.0),s);
+    cabinLight.diffuse=new Color3(1,.69,.38);cabinLight.intensity=.72;cabinLight.range=11;
+    const lantern=new PointLight('cabin wall lantern',new Vector3(3.45,2.15,-12.0),s);
+    lantern.diffuse=new Color3(1,.58,.28);lantern.intensity=.35;lantern.range=5;
+
+    // 礦道深處逐漸出現不同地質帶；不是開局選礦，而是沿路探索。
+    const quartzMat=new PBRMaterial('milky quartz in shallow seam',s);
+    quartzMat.albedoColor=new Color3(.72,.75,.77);quartzMat.roughness=.28;
+    quartzMat.clearCoat.isEnabled=true;quartzMat.clearCoat.intensity=.48;
+    quartzMat.useVertexColors=true;
+    const citrineMat=new PBRMaterial('honey citrine in deep seam',s);
+    citrineMat.albedoColor=new Color3(.78,.47,.16);citrineMat.roughness=.23;
+    citrineMat.clearCoat.isEnabled=true;citrineMat.clearCoat.intensity=.58;
+    citrineMat.useVertexColors=true;
+    const createSeam=(label,center,count,material,tint)=>{
+      const members=[];
+      for(let i=0;i<count;i++){
+        const crystal=createCrystalPrism(s,label+' crystal '+i,{
+          height:.38+(i%4)*.17,radius:.075+(i%3)*.018,
+          rotation:i*.77,seed:400+i*13,tint,material,isPickable:true
+        });
+        crystal.position.set(center.x+(i%3-1)*.22,center.y+(i%2)*.16,center.z+Math.floor(i/3)*.16);
+        members.push(crystal);
+      }
+      const data={id:label,hits:0,maxHits:3,members,active:true,mineralName:label};
+      members.forEach(m=>m.metadata={kind:'mineral',cluster:data});
+      this.mineralClusters.push(data);
+    };
+    createSeam('乳白石英',new Vector3(-2.9,.45,2.5),6,quartzMat,[.9,.92,.94]);
+    createSeam('蜂蜜黃水晶',new Vector3(2.9,.48,22.0),6,citrineMat,[.96,.72,.38]);
+
     // 洞穴邊界
     const back = MeshBuilder.CreateBox(
       'entry boundary',
@@ -518,7 +586,7 @@ export class CaveScene {
       s
     );
 
-    back.position = new Vector3(0, 2.5, -10.5);
+    back.position = new Vector3(0, 2.5, -20.55);
     back.isVisible = false;
     back.checkCollisions = true;
 
