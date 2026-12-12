@@ -12,8 +12,8 @@ function hashNoise(a, b, c) {
 }
 
 function makeCaveShell(scene, material) {
-  const longitudinal = 42;
-  const arcSegments = 24;
+  const longitudinal = 84;
+  const arcSegments = 48;
   const length = 34;
   const positions = [];
   const indices = [];
@@ -27,10 +27,12 @@ function makeCaveShell(scene, material) {
     for (let ai = 0; ai <= arcSegments; ai++) {
       const t = Math.PI * ai / arcSegments;
       const n = hashNoise(zi, ai, 4);
-      const rx = 4.55 + 0.16 * Math.sin(zi * 0.37) + n * 0.10;
-      const ry = 2.55 + 0.14 * Math.cos(zi * 0.29) + n * 0.10;
-      const x = Math.cos(t) * rx + centerShift;
-      const y = 0.28 + Math.sin(t) * ry + n * 0.07;
+      const strata = Math.sin(z * 0.72 + Math.sin(t * 3.0) * 0.8) * 0.045;
+      const fine = hashNoise(zi * 3, ai * 2, 19) * 0.035;
+      const rx = 4.55 + 0.22 * Math.sin(zi * 0.17) + n * 0.13 + fine;
+      const ry = 2.55 + 0.18 * Math.cos(zi * 0.21) + n * 0.11 + strata;
+      const x = Math.cos(t) * rx + centerShift + Math.cos(t * 7 + zi * .11) * .035;
+      const y = 0.28 + Math.sin(t) * ry + n * 0.07 + fine;
 
       positions.push(x, y, z);
       uvs.push(ai / arcSegments, zi / longitudinal);
@@ -130,7 +132,7 @@ export class CaveScene {
 
     s.fogMode = 3;
     s.fogColor = new Color3(0.022, 0.03, 0.034);
-    s.fogDensity = 0.0065;
+    s.fogDensity = 0.0035;
     s.imageProcessingConfiguration.toneMappingEnabled = true;
     s.imageProcessingConfiguration.exposure = 1.45;
     s.imageProcessingConfiguration.contrast = 1.18;
@@ -142,7 +144,7 @@ export class CaveScene {
       s
     );
 
-    hemi.intensity = 1.05;
+    hemi.intensity = 1.35;
     hemi.diffuse = new Color3(0.62, 0.66, 0.70);
     hemi.groundColor = new Color3(0.055, 0.05, 0.045);
 
@@ -154,7 +156,7 @@ export class CaveScene {
     );
 
     entrance.position = new Vector3(0, 5, -10);
-    entrance.intensity = 0.48;
+    entrance.intensity = 0.58;
     entrance.diffuse = new Color3(0.58, 0.66, 0.72);
 
     // 岩石材質
@@ -178,11 +180,11 @@ export class CaveScene {
     
     // Tileable procedural detail maps: mineral grain, damp rock pores and timber fibres.
     const basaltMaps = createSurfaceTexture(s, 'basalt strata', 'rock');
-    basalt.albedoTexture = basaltMaps.albedo; basalt.bumpTexture = basaltMaps.bump; basalt.bumpTexture.level = 0.16;
+    basalt.albedoTexture = basaltMaps.albedo; basalt.bumpTexture = basaltMaps.bump; basalt.bumpTexture.level = 0.10;
     const wetMaps = createSurfaceTexture(s, 'wet basalt grain', 'rock');
-    wetBasalt.albedoTexture = wetMaps.albedo; wetBasalt.bumpTexture = wetMaps.bump; wetBasalt.bumpTexture.level = 0.19;
+    wetBasalt.albedoTexture = wetMaps.albedo; wetBasalt.bumpTexture = wetMaps.bump; wetBasalt.bumpTexture.level = 0.12;
     const floorMaps = createSurfaceTexture(s, 'gravel fine grain', 'rock');
-    floorMat.albedoTexture = floorMaps.albedo; floorMat.bumpTexture = floorMaps.bump; floorMat.bumpTexture.level = 0.08;
+    floorMat.albedoTexture = floorMaps.albedo; floorMat.bumpTexture = floorMaps.bump; floorMat.bumpTexture.level = 0.045;
     const woodMaps = createSurfaceTexture(s, 'aged timber fibre', 'wood');
     wood.albedoTexture = woodMaps.albedo; wood.bumpTexture = woodMaps.bump; wood.bumpTexture.level = 0.12;
 
@@ -223,13 +225,13 @@ export class CaveScene {
     makeUnevenFloor(s, floorMat);
 
     // 岩壁突出結構
-    for (let i = 0; i < 56; i++) {
+    for (let i = 0; i < 28; i++) {
       const side = i % 2 === 0 ? -1 : 1;
       const z = -8 + (i * 0.61) % 31;
 
       const b = MeshBuilder.CreatePolyhedron(
         'basalt wall outcrop ' + i,
-        { type: 2, size: 0.36 + (i % 5) * 0.10 },
+        { type: 2, size: 0.27 + (i % 5) * 0.075 },
         s
       );
 
@@ -240,9 +242,9 @@ export class CaveScene {
       );
 
       b.scaling = new Vector3(
-        0.72 + (i % 3) * 0.18,
-        0.72 + (i % 4) * 0.18,
-        0.82 + (i % 2) * 0.16
+        0.92 + (i % 3) * 0.12,
+        0.90 + (i % 4) * 0.12,
+        0.96 + (i % 2) * 0.10
       );
 
       b.rotation = new Vector3(i * 0.23, i * 0.67, i * 0.17);
