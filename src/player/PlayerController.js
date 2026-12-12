@@ -7,7 +7,7 @@ export class PlayerController {
       throw new Error(`PlayerController received an invalid Babylon Scene: ${Object.prototype.toString.call(this.scene)}; getUniqueId=${typeof this.scene?.getUniqueId}`);
     }
     this.position=new Vector3(0,0,-36.4);this.yaw=0;this.pitch=0.02;
-    this.moveInput=new Vector3(0,0,0);this.walkSpeed=2.65;this.turnSpeed=1.85;this.lampOn=true;
+    this.moveInput=new Vector3(0,0,0);this.walkSpeed=1.75;this.turnSpeed=0.78;this.moveVelocity=new Vector3(0,0,0);this.turnVelocity=0;this.lampOn=true;
     this.createCamera();this.createFirstPersonHands();this.bindKeyboard();
     this.scene.onBeforeRenderObservable.add(()=>this.update());
   }
@@ -70,7 +70,10 @@ export class PlayerController {
       const right=new Vector3(forward.z,0,-forward.x);
       const movement=forward.scale(-input.z).add(right.scale(input.x));
       if(movement.lengthSquared()>1)movement.normalize();
-      this.position.addInPlace(movement.scale(this.walkSpeed*dt));
+      const targetVelocity=movement.scale(this.walkSpeed);
+      const blend=1-Math.exp(-dt*7.5);
+      this.moveVelocity=Vector3.Lerp(this.moveVelocity,targetVelocity,blend);
+      this.position.addInPlace(this.moveVelocity.scale(dt));
       if(this.position.z<24.2){this.position.x=Math.max(this.position.z < -30 ? -3.7 : -4,Math.min(this.position.z < -30 ? 3.7 : 4,this.position.x));this.position.z=Math.min(24.2,this.position.z);}
       else{
         this.position.x=Math.max(-17.4,Math.min(17.4,this.position.x));
@@ -78,6 +81,9 @@ export class PlayerController {
         if(Math.abs(this.position.x)>8.35)this.position.z=Math.max(29.65,Math.min(32.65,this.position.z));
       }
       this.position.z=Math.max(-39.35,Math.min(36.8,this.position.z));
+    } else {
+      this.moveVelocity=Vector3.Lerp(this.moveVelocity,Vector3.Zero(),1-Math.exp(-dt*10));
+      this.position.addInPlace(this.moveVelocity.scale(dt));
     }
     this.camera.position.set(this.position.x,1.66,this.position.z);
     this.camera.rotation.set(this.pitch,this.yaw,0);
@@ -102,7 +108,8 @@ export class PlayerController {
       const dt=Math.min(this.game.engine.getDeltaTime()/1000,.05);
       const turn=(this.keys.has('KeyA')||this.keys.has('ArrowLeft')? -1:0)
         +(this.keys.has('KeyD')||this.keys.has('ArrowRight')? 1:0);
-      this.yaw += turn*this.turnSpeed*dt;
+      this.turnVelocity += (turn*this.turnSpeed-this.turnVelocity)*(1-Math.exp(-dt*9));
+      this.yaw += this.turnVelocity*dt;
       let x=0,z=0;
       if(this.keys.has('KeyQ'))x-=1;
       if(this.keys.has('KeyE'))x+=1;
