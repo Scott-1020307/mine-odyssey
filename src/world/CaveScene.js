@@ -19,12 +19,12 @@ function makeCaveShell(scene, material) {
     const z = -9 + length * zi / longitudinal;
     for (let ai = 0; ai <= radial; ai++) {
       const t = Math.PI * ai / radial;
-      const broad = Math.sin(z * .27 + Math.sin(t * 2.7) * 1.1) * .20
-        + Math.sin(t * 4.3 + z * .13) * .12;
-      const medium = Math.sin(z * .91 + t * 7.0) * .045
-        + Math.cos(z * .54 - t * 11.0) * .035;
-      const fine = hashNoise(zi * 1.7, ai * 1.4, 41) * .055
-        + hashNoise(zi * 4.1, ai * 3.8, 17) * .018;
+      const broad = Math.sin(z * .27 + Math.sin(t * 2.7) * 1.1) * .30
+        + Math.sin(t * 4.3 + z * .13) * .20;
+      const medium = Math.sin(z * .91 + t * 7.0) * .075
+        + Math.cos(z * .54 - t * 11.0) * .055;
+      const fine = hashNoise(zi * 1.7, ai * 1.4, 41) * .085
+        + hashNoise(zi * 4.1, ai * 3.8, 17) * .032;
       const relief = broad + medium + fine;
       const radius = 4.45 + relief;
       const vertical = 3.12 + relief * .78 + Math.sin(z * .19) * .12;
@@ -250,9 +250,9 @@ export class CaveScene {
 
     // Tileable procedural detail maps: mineral grain, damp rock pores and timber fibres.
     const basaltMaps = createSurfaceTexture(s, 'basalt strata', 'rock');
-    basalt.albedoTexture = basaltMaps.albedo; basalt.bumpTexture = basaltMaps.bump; basalt.bumpTexture.level = 0.48;
+    basalt.albedoTexture = basaltMaps.albedo; basalt.bumpTexture = basaltMaps.bump; basalt.bumpTexture.level = 0.72;
     const wetMaps = createSurfaceTexture(s, 'wet basalt grain', 'rock');
-    wetBasalt.albedoTexture = wetMaps.albedo; wetBasalt.bumpTexture = wetMaps.bump; wetBasalt.bumpTexture.level = 0.52;
+    wetBasalt.albedoTexture = wetMaps.albedo; wetBasalt.bumpTexture = wetMaps.bump; wetBasalt.bumpTexture.level = 0.78;
     const floorMaps = createSurfaceTexture(s, 'gravel fine grain', 'rock');
     floorMat.albedoTexture = floorMaps.albedo; floorMat.bumpTexture = floorMaps.bump; floorMat.bumpTexture.level = 0.28;
     const woodMaps = createSurfaceTexture(s, 'aged timber fibre', 'wood');
