@@ -12,14 +12,36 @@ function hashNoise(a, b, c) {
 }
 
 function makeCaveShell(scene, material) {
-  // A continuous, smooth elliptical tunnel roof. The floor remains open and walkable.
-  const path = [];
-  for (let i = 0; i <= 48; i++) path.push(new Vector3(0, 0.55, -9 + 34 * i / 48));
-  const shell = MeshBuilder.CreateTube('continuous natural cave tunnel', {
-    path, radius: 4.65, tessellation: 48, sideOrientation: Mesh.DOUBLESIDE,
-    cap: Mesh.NO_CAP
-  }, scene);
-  shell.scaling.y = 0.62;
+  // Displaced continuous rock shell: broad geological undulations plus smaller chipped relief.
+  const longitudinal = 96, radial = 72, length = 34;
+  const positions = [], indices = [], uvs = [], normals = [];
+  for (let zi = 0; zi <= longitudinal; zi++) {
+    const z = -9 + length * zi / longitudinal;
+    for (let ai = 0; ai <= radial; ai++) {
+      const t = Math.PI * 2 * ai / radial;
+      const broad = Math.sin(z * .31 + Math.sin(t * 3.0) * 1.2) * .16
+        + Math.sin(t * 5.0 + z * .17) * .10;
+      const broken = hashNoise(zi * .7, ai * .8, 41) * .16
+        + hashNoise(zi * 2.4, ai * 2.1, 17) * .055;
+      const radius = 4.55 + broad + broken;
+      const vertical = 3.12 + Math.sin(z * .22) * .16 + broad * .72 + broken;
+      const x = Math.cos(t) * radius;
+      const y = .62 + Math.sin(t) * vertical;
+      positions.push(x, y, z);
+      uvs.push(ai / radial * 3, zi / longitudinal * 5);
+    }
+  }
+  for (let zi = 0; zi < longitudinal; zi++) {
+    for (let ai = 0; ai < radial; ai++) {
+      const p = zi * (radial + 1) + ai, q = p + radial + 1;
+      indices.push(p, q, p + 1, p + 1, q, q + 1);
+    }
+  }
+  VertexData.ComputeNormals(positions, indices, normals);
+  const vd = new VertexData();
+  vd.positions = positions; vd.indices = indices; vd.normals = normals; vd.uvs = uvs;
+  const shell = new Mesh('displaced rugged natural cave rock shell', scene);
+  vd.applyToMesh(shell);
   shell.material = material;
   shell.material.backFaceCulling = false;
   shell.material.twoSidedLighting = true;
@@ -219,11 +241,11 @@ export class CaveScene {
 
     // Tileable procedural detail maps: mineral grain, damp rock pores and timber fibres.
     const basaltMaps = createSurfaceTexture(s, 'basalt strata', 'rock');
-    basalt.albedoTexture = basaltMaps.albedo; basalt.bumpTexture = basaltMaps.bump; basalt.bumpTexture.level = 0.10;
+    basalt.albedoTexture = basaltMaps.albedo; basalt.bumpTexture = basaltMaps.bump; basalt.bumpTexture.level = 0.32;
     const wetMaps = createSurfaceTexture(s, 'wet basalt grain', 'rock');
-    wetBasalt.albedoTexture = wetMaps.albedo; wetBasalt.bumpTexture = wetMaps.bump; wetBasalt.bumpTexture.level = 0.12;
+    wetBasalt.albedoTexture = wetMaps.albedo; wetBasalt.bumpTexture = wetMaps.bump; wetBasalt.bumpTexture.level = 0.38;
     const floorMaps = createSurfaceTexture(s, 'gravel fine grain', 'rock');
-    floorMat.albedoTexture = floorMaps.albedo; floorMat.bumpTexture = floorMaps.bump; floorMat.bumpTexture.level = 0.045;
+    floorMat.albedoTexture = floorMaps.albedo; floorMat.bumpTexture = floorMaps.bump; floorMat.bumpTexture.level = 0.16;
     const woodMaps = createSurfaceTexture(s, 'aged timber fibre', 'wood');
     wood.albedoTexture = woodMaps.albedo; wood.bumpTexture = woodMaps.bump; wood.bumpTexture.level = 0.12;
 
@@ -291,32 +313,70 @@ export class CaveScene {
     makeUnevenFloor(s, floorMat);
 
     // 岩壁突出結構
-    for (let i = 0; i < 10; i++) {
+    for (let i = 0; i < 22; i++) {
       const side = i % 2 === 0 ? -1 : 1;
-      const z = -7 + (i * 1.7) % 30;
+      const z = -7 + (i * 1.37) % 30;
 
       const b = MeshBuilder.CreatePolyhedron(
         'basalt wall outcrop ' + i,
-        { type: 1, size: 0.20 + (i % 5) * 0.045 },
+        { type: 1, size: 0.42 + (i % 5) * 0.13 },
         s
       );
 
       b.position = new Vector3(
-        side * (4.30 + (i % 3) * 0.08),
-        0.25 + (i % 6) * 0.30,
+        side * (4.0 + (i % 3) * 0.16),
+        0.20 + (i % 6) * 0.52,
         z
       );
 
       b.scaling = new Vector3(
-        0.92 + (i % 3) * 0.12,
-        0.90 + (i % 4) * 0.12,
-        0.96 + (i % 2) * 0.10
+        1.15 + (i % 3) * 0.28,
+        1.05 + (i % 4) * 0.30,
+        1.10 + (i % 2) * 0.24
       );
 
       b.rotation = new Vector3(i * 0.23, i * 0.67, i * 0.17);
       b.material = i % 4 === 0 ? basalt : wetBasalt;
       b.checkCollisions = true;
     }
+
+    // Wall-mounted oil torches: warm flame meshes and local light pools along the tunnel.
+    const torchWood = new PBRMaterial('soot-dark torch wood', s);
+    torchWood.albedoColor = new Color3(.105,.062,.032); torchWood.roughness = .96;
+    const flameOuter = new PBRMaterial('amber torch flame', s);
+    flameOuter.albedoColor = new Color3(1,.25,.035);
+    flameOuter.emissiveColor = new Color3(1,.19,.018);
+    flameOuter.disableLighting = true;
+    const flameCore = new PBRMaterial('golden torch flame core', s);
+    flameCore.albedoColor = new Color3(1,.72,.20);
+    flameCore.emissiveColor = new Color3(1,.48,.07);
+    flameCore.disableLighting = true;
+    const torchLights = [];
+    for (let i=0;i<6;i++) {
+      const side = i%2===0 ? -1 : 1;
+      const z = -4 + Math.floor(i/2)*9.0;
+      const x = side*3.62;
+      const bracket = MeshBuilder.CreateBox('rough timber torch wall bracket '+i,{width:.16,height:.13,depth:.48},s);
+      bracket.position.set(side*3.92,2.12,z); bracket.rotation.y=side*.18; bracket.material=torchWood;
+      const shaft = MeshBuilder.CreateCylinder('hand-cut torch shaft '+i,{height:.68,diameterTop:.085,diameterBottom:.12,tessellation:8},s);
+      shaft.position.set(x,2.42,z); shaft.rotation.z=side*.18; shaft.material=torchWood;
+      const flame = MeshBuilder.CreateSphere('living amber torch flame '+i,{diameter:.30,segments:8},s);
+      flame.position.set(x,2.88,z); flame.scaling.set(.72,1.55,.72); flame.material=flameOuter;
+      const core = MeshBuilder.CreateSphere('golden torch flame core '+i,{diameter:.13,segments:7},s);
+      core.position.set(x,2.86,z-.025); core.scaling.y=1.45; core.material=flameCore;
+      const light = new PointLight('warm torch pool '+i,new Vector3(x,2.92,z),s);
+      light.diffuse=new Color3(1,.48,.18); light.intensity=1.55; light.range=10;
+      torchLights.push({light,flame,core,phase:i*1.7});
+    }
+    s.onBeforeRenderObservable.add(()=>{
+      const t=performance.now()*.006;
+      torchLights.forEach(o=>{
+        const flicker=.88+Math.sin(t+o.phase)*.09+Math.sin(t*2.3+o.phase)*.045;
+        o.light.intensity=1.55*flicker;
+        o.flame.scaling.y=1.45+Math.sin(t*1.7+o.phase)*.13;
+        o.core.scaling.y=1.35+Math.sin(t*2.1+o.phase)*.12;
+      });
+    });
 
     // The continuous shell provides the ceiling; no detached ceiling spike meshes.
     for (let i = 0; i < 0; i++) {
