@@ -108,7 +108,7 @@ export class PlayerController {
         this.lastForwardTap=now;
       }
     };
-    this.keyUp=e=>{this.keys.delete(e.code);if(e.code==='KeyW'||e.code==='ArrowUp')this.sprinting=false;};
+    this.keyUp=e=>this.keys.delete(e.code);
     window.addEventListener('keydown',this.keyDown);window.addEventListener('keyup',this.keyUp);
     this.canvasClick=()=>{if(!this.isTouchDevice&&document.pointerLockElement!==this.game.canvas)this.game.canvas.requestPointerLock?.();};
     this.mouseMove=e=>{if(document.pointerLockElement===this.game.canvas)this.look(e.movementX,e.movementY);};
@@ -126,7 +126,6 @@ export class PlayerController {
       if(this.keys.has('KeyQ'))x-=1;
       if(this.keys.has('KeyE'))x+=1;
       if(this.keys.has('KeyW')||this.keys.has('ArrowUp'))z-=1;
-      if(!z&&this.sprinting&&performance.now()<this.sprintUntil)z=-1;
       if(this.sprinting&&performance.now()>=this.sprintUntil)this.sprinting=false;
       if(this.keys.has('KeyS')||this.keys.has('ArrowDown'))z+=1;
       if(x||z)this.setMoveInput(x,z);else if(!this.mobileMoving)this.setMoveInput(0,0);
