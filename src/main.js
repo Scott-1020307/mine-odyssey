@@ -1,6 +1,8 @@
+import './style-explore.css';
 import { Game } from './core/Game.js';
 import { PlayerController } from './player/PlayerController.js';
 import { CaveScene } from './world/CaveScene.js';
+import { buildBranchMine } from './world/BranchMine.js';
 import { HUD } from './ui/HUD.js';
 import { MiningSystem } from './mining/MiningSystem.js';
 import { JournalUI } from './ui/JournalUI.js';
@@ -8,13 +10,11 @@ import { SaveManager } from './save/SaveManager.js';
 
 const game = new Game('game');
 const scene = new CaveScene(game);
-
-// Important: CaveScene creates the headlamp during build. Build it before
-// PlayerController attaches and updates the light.
 await scene.build();
+buildBranchMine(game.scene);
 
 const player = new PlayerController(game, scene);
-player.attach(scene.camera);
+player.attach();
 const hud = new HUD(player);
 const mining = new MiningSystem(game, player, scene);
 hud.setMining(mining);
@@ -23,14 +23,12 @@ const save = new SaveManager();
 
 await save.open();
 const saved = await save.load();
-if (saved?.inventory?.length) {
-  mining.restoreInventory(saved.inventory);
-}
+if (saved?.inventory?.length) mining.restoreInventory(saved.inventory);
 mining.onInventoryChanged = async () => {
   await save.save({ inventory: mining.getInventory(), updatedAt: Date.now() });
 };
 
-hud.attach(scene);
+hud.attach();
 journal.attach();
 game.start();
 
