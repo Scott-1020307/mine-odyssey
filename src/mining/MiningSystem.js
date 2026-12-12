@@ -71,11 +71,24 @@ export class MiningSystem {
   damageCluster(cluster, point) {
     if (!cluster?.active) return; cluster.hits++; const hint = document.getElementById('hint');
     if (cluster.hits < cluster.maxHits) {
-      cluster.members.forEach(m => { m.scaling.y *= .93; m.material.emissiveColor = new Color3(.12 * cluster.hits, .035, .20 * cluster.hits); });
+      cluster.members.forEach(m => { m.scaling.y *= .93; m.material.emissiveColor = this.cave.mineConfig.color.scale(.035 * cluster.hits); });
       hint.textContent = `${this.mineralName}表面出現裂痕（${cluster.hits}/${cluster.maxHits}）`; this.spawnImpact(point); this.sound.crystalCrack();
     } else {
       cluster.active = false; cluster.members.forEach(m => m.dispose()); this.spawnFragments(point); this.sound.crystalCrack();
       hint.textContent = `${this.mineralName}已敲落！靠近樣本按 E 拾取，或點擊「拾取」`; this.spawnSample(point);
+    }
+  }
+  spawnCracks(point,stage=1) {
+    const mat=new StandardMaterial('fresh mineral fracture shadow',this.game.scene);
+    mat.diffuseColor=new Color3(.12,.105,.13);mat.emissiveColor=new Color3(.018,.014,.022);
+    const lines=[];
+    for(let i=0;i<4+stage*2;i++){
+      const angle=(i/(4+stage*2))*Math.PI*2+(Math.random()-.5)*.4;
+      const length=.10+Math.random()*.18;
+      const end=point.add(new Vector3(Math.cos(angle)*length,(Math.random()-.5)*.10,Math.sin(angle)*length));
+      lines.push(MeshBuilder.CreateLines('fine radial crystal fracture '+i,{points:[point,end]},this.game.scene));
+      lines[lines.length-1].color=new Color3(.16,.14,.18);lines[lines.length-1].alpha=.8;
+      setTimeout(()=>lines[lines.length-1]?.dispose(),1800);
     }
   }
   spawnImpact(point) {
