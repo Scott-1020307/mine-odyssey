@@ -46,7 +46,7 @@ export function createSurfaceTexture(scene, name, kind = 'rock') {
     if(kind==='rock'){
       const rust=valueNoise(x,y,46,211)*18, cool=valueNoise(x,y,19,219)*14;
       r=variation*.72+rust;g=variation*.66+cool*.45;bl=variation*.58+cool;
-      const darkCrack=Math.max(fissure*58,fracture*82);
+      const darkCrack=Math.max(Math.pow(Math.max(0,1-Math.abs(valueNoise(x,y,20,41)-.5)*5),8)*58,Math.pow(Math.max(0,1-Math.abs(valueNoise(x*1.15,y*.72,34,141)-.5)*18),10)*82);
       r-=darkCrack;g-=darkCrack*.92;bl-=darkCrack*.82;
     }
     else if(kind==='wood'){r=variation*1.13;g=variation*.79;bl=variation*.54;}
