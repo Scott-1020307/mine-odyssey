@@ -86,10 +86,6 @@ export class PlayerController {
   attach() { this.scene.activeCamera = this.camera; }
   setMoveInput(x, z) { this.moveInput.set(x, 0, z); }
   look(dx, dy) { this.yaw += dx * 0.0042; this.pitch = Math.max(-0.08, Math.min(0.72, this.pitch + dy * 0.0028)); }
-  updateCamera() {
-    const horizontal = new Vector3(Math.sin(this.yaw), 0, Math.cos(this.yaw)), d = 3.8;
-    this.updateCamera();
-  }
   update() {
     const dt = Math.min(this.game.engine.getDeltaTime() / 1000, 0.05), input = this.moveInput;
     if (input.lengthSquared() > 0.01) {
