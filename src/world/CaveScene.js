@@ -12,8 +12,8 @@ function hashNoise(a, b, c) {
 }
 
 function makeCaveShell(scene, material) {
-  const longitudinal = 84;
-  const arcSegments = 48;
+  const longitudinal = 96;
+  const arcSegments = 64;
   const length = 34;
   const positions = [];
   const indices = [];
@@ -28,11 +28,11 @@ function makeCaveShell(scene, material) {
       const t = Math.PI * ai / arcSegments;
       const n = hashNoise(zi, ai, 4);
       const strata = Math.sin(z * 0.72 + Math.sin(t * 3.0) * 0.8) * 0.045;
-      const fine = hashNoise(zi * 3, ai * 2, 19) * 0.035;
-      const rx = 4.55 + 0.22 * Math.sin(zi * 0.17) + n * 0.13 + fine;
-      const ry = 2.55 + 0.18 * Math.cos(zi * 0.21) + n * 0.11 + strata;
+      const fine = hashNoise(zi * 3, ai * 2, 19) * 0.012;
+      const rx = 4.55 + 0.22 * Math.sin(zi * 0.17) + n * 0.055 + fine;
+      const ry = 2.55 + 0.18 * Math.cos(zi * 0.21) + n * 0.05 + strata;
       const x = Math.cos(t) * rx + centerShift + Math.cos(t * 7 + zi * .11) * .035;
-      const y = 0.28 + Math.sin(t) * ry + n * 0.07 + fine;
+      const y = 0.28 + Math.sin(t) * ry + n * 0.025 + fine;
 
       positions.push(x, y, z);
       uvs.push(ai / arcSegments, zi / longitudinal);
@@ -58,6 +58,8 @@ function makeCaveShell(scene, material) {
   const shell = new Mesh('irregular arched basalt cave shell', scene);
   vd.applyToMesh(shell);
   shell.material = material;
+  shell.material.backFaceCulling = false;
+  shell.material.twoSidedLighting = true;
   shell.checkCollisions = true;
   shell.isPickable = false;
 
@@ -220,8 +222,8 @@ export class CaveScene {
     wood.roughness = 0.92;
     
     // Outdoor mine yard: the cabin sits in daylight, clearly outside the cave.
-    const sky = MeshBuilder.CreateSphere('open mountain sky dome', { diameter: 180, segments: 16 }, s);
-    sky.position.set(0, 12, -25); sky.isPickable = false; sky.infiniteDistance = true;
+    const sky = MeshBuilder.CreateSphere('open mountain sky dome', { diameter: 220, segments: 16 }, s);
+    sky.position.set(0, 12, -28); sky.isPickable = false; sky.infiniteDistance = true;
     const skyMat = new PBRMaterial('soft blue daylight sky', s);
     skyMat.albedoColor = new Color3(0.34, 0.55, 0.68); skyMat.emissiveColor = new Color3(0.22, 0.38, 0.50);
     skyMat.disableLighting = true; skyMat.backFaceCulling = false; sky.material = skyMat;
@@ -230,12 +232,12 @@ export class CaveScene {
     sun.diffuse = new Color3(1.0, 0.83, 0.62);
     const yardMat = new PBRMaterial('sunlit earth and gravel yard', s);
     yardMat.albedoColor = new Color3(0.38, 0.29, 0.18); yardMat.roughness = 1;
-    const yard = MeshBuilder.CreateGround('sunlit rocky clearing outside mine', { width: 58, height: 54, subdivisions: 28 }, s);
-    yard.position.set(0, -0.14, -30); yard.material = yardMat; yard.isPickable = false;
+    const yard = MeshBuilder.CreateGround('sunlit rocky clearing outside mine', { width: 58, height: 70, subdivisions: 32 }, s);
+    yard.position.set(0, -0.14, -35); yard.material = yardMat; yard.isPickable = false;
     const trailMat = new PBRMaterial('worn pale gravel footpath', s);
     trailMat.albedoColor = new Color3(0.48, 0.39, 0.27); trailMat.roughness = 1;
-    const trail = MeshBuilder.CreateGround('winding gravel path to cave entrance', { width: 3.2, height: 13, subdivisions: 12 }, s);
-    trail.position.set(0, -0.045, -8.0); trail.material = trailMat; trail.isPickable = false;
+    const trail = MeshBuilder.CreateGround('winding gravel path to cave entrance', { width: 3.6, height: 23, subdivisions: 18 }, s);
+    trail.position.set(0, -0.045, -20.0); trail.material = trailMat; trail.isPickable = false;
     // Large broken rocks and scree frame the yard, leaving a clear route to the entrance.
     const boulderMat = new PBRMaterial('sun-weathered granite boulders', s);
     boulderMat.albedoColor = new Color3(0.30, 0.27, 0.22); boulderMat.roughness = 0.98;
@@ -328,19 +330,19 @@ export class CaveScene {
     makeUnevenFloor(s, floorMat);
 
     // 岩壁突出結構
-    for (let i = 0; i < 28; i++) {
+    for (let i = 0; i < 18; i++) {
       const side = i % 2 === 0 ? -1 : 1;
       const z = -8 + (i * 0.61) % 31;
 
       const b = MeshBuilder.CreatePolyhedron(
         'basalt wall outcrop ' + i,
-        { type: 2, size: 0.27 + (i % 5) * 0.075 },
+        { type: 1, size: 0.20 + (i % 5) * 0.045 },
         s
       );
 
       b.position = new Vector3(
-        side * (4.18 + (i % 3) * 0.12),
-        0.28 + (i % 6) * 0.38,
+        side * (4.30 + (i % 3) * 0.08),
+        0.25 + (i % 6) * 0.30,
         z
       );
 
@@ -355,8 +357,8 @@ export class CaveScene {
       b.checkCollisions = true;
     }
 
-    // 天花板岩刺
-    for (let i = 0; i < 14; i++) {
+    // Natural ceiling irregularities are part of the shell; remove the artificial spike row.
+    for (let i = 0; i < 0; i++) {
       const x = -3.8 + ((i * 13) % 77) / 10;
       const z = -7 + (i * 1.17) % 29;
 
@@ -557,9 +559,10 @@ export class CaveScene {
     leather.albedoColor = new Color3(0.20, 0.12, 0.07); leather.roughness = .9;
     const metal = new PBRMaterial('cabin aged iron', s);
     metal.albedoColor = new Color3(.19,.21,.20); metal.metallic=.65; metal.roughness=.48;
+    const cabinOffsetZ=-20;
     const cabinBox=(name,w,h,d,x,y,z,mat)=>{
       const m=MeshBuilder.CreateBox(name,{width:w,height:h,depth:d},s);
-      m.position.set(x,y,z);m.material=mat;m.isPickable=false;return m;
+      m.position.set(x,y,z+cabinOffsetZ);m.material=mat;m.isPickable=false;return m;
     };
     cabinBox('field cabin floor',8.4,.22,10.2,0,-.20,-15.0,cabinFloor);
     cabinBox('field cabin ceiling',8.5,.22,10.2,0,3.45,-15.0,cabinWall);
@@ -581,7 +584,7 @@ export class CaveScene {
       paneMat.albedoColor = new Color3(.58,.75,.82); paneMat.alpha = .20;
       paneMat.metallic = 0; paneMat.roughness = .18; paneMat.backFaceCulling = false;
       const pane = MeshBuilder.CreatePlane('cabin window glass '+x,{width:2.5,height:1.38},s);
-      pane.position.set(x < 0 ? -3.975 : 3.975,1.77,-15.0); pane.rotation.y = Math.PI/2;
+      pane.position.set(x < 0 ? -3.975 : 3.975,1.77,-15.0+cabinOffsetZ); pane.rotation.y = Math.PI/2;
       pane.material = paneMat; pane.isPickable = false;
     }
     // Front wall is split around a wide open doorway leading directly to the mine tunnel.
@@ -606,9 +609,9 @@ export class CaveScene {
     cabinBox('mineral specimen shelf',.22,2.35,2.0,3.72,1.55,-18.55,cabinWall);
     for(const y of [.72,1.42,2.12])cabinBox('specimen shelf board',.52,.08,1.85,3.48,y,-18.55,cabinFloor);
     // Warm practical ceiling lamp and a small wall lantern.
-    const cabinLight=new PointLight('warm cabin ceiling lamp',new Vector3(0,2.95,-15.0),s);
+    const cabinLight=new PointLight('warm cabin ceiling lamp',new Vector3(0,2.95,-15.0+cabinOffsetZ),s);
     cabinLight.diffuse=new Color3(1,.69,.38);cabinLight.intensity=.9;cabinLight.range=11;
-    const lantern=new PointLight('cabin wall lantern',new Vector3(3.45,2.15,-12.0),s);
+    const lantern=new PointLight('cabin wall lantern',new Vector3(3.45,2.15,-12.0+cabinOffsetZ),s);
     lantern.diffuse=new Color3(1,.58,.28);lantern.intensity=.35;lantern.range=5;
 
     // 礦道深處逐漸出現不同地質帶；不是開局選礦，而是沿路探索。
