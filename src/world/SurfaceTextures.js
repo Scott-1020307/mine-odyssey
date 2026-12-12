@@ -64,3 +64,49 @@ export function createSurfaceTexture(scene, name, kind = 'rock') {
   albedo.update(false); bump.update(false);
   return {albedo,bump};
 }
+/**
+ * Fine natural crystal skin: cloudy mineral zoning, tiny dust deposits,
+ * shallow scratches and a spatially varied roughness map. The base tint
+ * remains in the PBR material so the same surface can serve several minerals.
+ */
+export function createCrystalSurfaceTextures(scene, name = 'natural crystal skin') {
+  const size=512;
+  const albedo=new DynamicTexture(name+' albedo',{width:size,height:size},scene,false);
+  const roughness=new DynamicTexture(name+' roughness',{width:size,height:size},scene,false);
+  const bump=new DynamicTexture(name+' micro relief',{width:size,height:size},scene,false);
+  const ac=albedo.getContext(), rc=roughness.getContext(), bc=bump.getContext();
+  const ai=ac.createImageData(size,size), ri=rc.createImageData(size,size), bi=bc.createImageData(size,size);
+  const field=new Float32Array(size*size);
+  for(let y=0;y<size;y++)for(let x=0;x<size;x++){
+    const i=y*size+x;
+    const cloud=valueNoise(x,y,112,31)*.48+valueNoise(x,y,42,47)*.32+valueNoise(x,y,13,71)*.20;
+    const zoning=Math.sin(y*.021+valueNoise(x,y,55,17)*1.7)*.035;
+    const scratch=Math.pow(Math.max(0,1-Math.abs(valueNoise(x,y,7,91)-.5)*8),12);
+    const dust=valueNoise(x,y,3,131)>.78?1:0;
+    field[i]=cloud+zoning-scratch*.055;
+    const p=i*4;
+    const cloudy= Math.max(.58,Math.min(1.0,.84+field[i]*.18));
+    const deposit=dust && hash(x,y,151)>.62 ? .72 : 1;
+    const tone=cloudy*deposit;
+    ai.data[p]=Math.round(255*tone);
+    ai.data[p+1]=Math.round(255*tone);
+    ai.data[p+2]=Math.round(255*tone);
+    ai.data[p+3]=255;
+    const rough=Math.max(0,Math.min(255,58+field[i]*65+(deposit<1?105:0)));
+    ri.data[p]=rough;ri.data[p+1]=rough;ri.data[p+2]=rough;ri.data[p+3]=255;
+  }
+  for(let y=0;y<size;y++)for(let x=0;x<size;x++){
+    const i=y*size+x,p=i*4;
+    const l=field[y*size+Math.max(0,x-1)],r=field[y*size+Math.min(size-1,x+1)];
+    const u=field[Math.max(0,y-1)*size+x],d=field[Math.min(size-1,y+1)*size+x];
+    const n=Math.max(0,Math.min(255,128+(r-l+d-u)*2500));
+    bi.data[p]=128;bi.data[p+1]=n;bi.data[p+2]=128;bi.data[p+3]=255;
+  }
+  ac.putImageData(ai,0,0);rc.putImageData(ri,0,0);bc.putImageData(bi,0,0);
+  for(const t of [albedo,roughness,bump]){
+    t.wrapU=Texture.WRAP_ADDRESSMODE;t.wrapV=Texture.WRAP_ADDRESSMODE;
+    t.updateSamplingMode(Texture.TRILINEAR_SAMPLINGMODE);
+  }
+  albedo.update(false);roughness.update(false);bump.update(false);
+  return {albedo,roughness,bump};
+}
