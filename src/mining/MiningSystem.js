@@ -118,9 +118,10 @@ export class MiningSystem {
   collectNearby() {
     if (!this.sample || this.sample.isDisposed()) return;
     const distance = Vector3.Distance(this.player.position, this.sample.position), hint = document.getElementById('hint');
+    const collectedName=this.sample.metadata?.name || '礦物';
     if (distance > 3.2) { hint.textContent = `再靠近一點才能拾取${this.mineralName}樣本`; return; }
     this.sample.dispose(); this.sample = null; this.samples++; this.sound.pickup();
-    this.inventory.push({ id: this.nextSampleId - 1, name: this.sample.metadata?.name || '礦物', formula: 'SiO₂', family: '石英族', hardness: '7', system: '三方晶系', lustre: '玻璃光澤', streak: '白色', origin: '常見於火山岩氣孔或晶洞，含矽流體在空腔中逐漸沉澱、生長' });
+    this.inventory.push({ id: this.nextSampleId - 1, name: collectedName, formula: 'SiO₂', family: '石英族', hardness: '7', system: '三方晶系', lustre: '玻璃光澤', streak: '白色', origin: '常見於火山岩氣孔或晶洞，含矽流體在空腔中逐漸沉澱、生長' });
     this.updateCounter(); if (this.onInventoryChanged) this.onInventoryChanged(); hint.textContent = `已採集${this.mineralName}！樣本已加入圖鑑。`;
   }
   getInventory() { return this.inventory.map(item => ({ ...item })); }
@@ -129,10 +130,10 @@ export class MiningSystem {
     this.nextSampleId = this.inventory.reduce((max, item) => Math.max(max, Number(item.id) || 0), 0) + 1; this.updateCounter();
   }
   updateCounter() {
-    document.getElementById('inventory-counter').textContent = `${this.mineralName}樣本：${this.samples}`;
+    document.getElementById('inventory-counter').textContent = `已採集樣本：${this.samples}`;
     document.getElementById('bag-count').textContent = this.samples;
     const progress = document.getElementById('objective-progress'), objective = document.getElementById('objective-text');
     if (progress) progress.textContent = `${Math.min(this.samples, 1)} / 1 樣本`;
-    if (objective) objective.textContent = this.samples > 0 ? `完成：取得第一份${this.mineralName}樣本` : this.cave.mineConfig.objective;
+    if (objective) objective.textContent = this.samples > 0 ? '繼續深入，尋找新的地質帶' : '沿礦道探索地質變化';
   }
 }
