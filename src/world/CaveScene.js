@@ -206,7 +206,7 @@ export class CaveScene {
     const wood = new PBRMaterial('weathered mine timber', s);
     wood.albedoColor = new Color3(0.27, 0.15, 0.075);
     wood.roughness = 0.92;
-    for (const material of [basalt, wetBasalt, floorMat, wood]) material.maxSimultaneousLights = 16;
+    for (const material of [basalt, wetBasalt, floorMat, wood]) material.maxSimultaneousLights = 4;
     
     // Outdoor mine yard: the cabin sits in daylight, clearly outside the cave.
     const sky = MeshBuilder.CreateSphere('open mountain sky dome', { diameter: 220, segments: 16 }, s);
@@ -391,15 +391,15 @@ export class CaveScene {
       flame.position.set(x,2.88,z); flame.scaling.set(.72,1.55,.72); flame.material=flameOuter;
       const core = MeshBuilder.CreateSphere('golden torch flame core '+i,{diameter:.13,segments:8},s);
       core.position.set(x,2.86,z-.025); core.scaling.y=1.45; core.material=flameCore;
-      const light = new PointLight('warm torch pool '+i,new Vector3(x,2.92,z),s);
-      light.diffuse=new Color3(1,.52,.25); light.intensity=2.6; light.range=15;
+      const light = i % 3 === 0 ? new PointLight('warm torch pool '+i,new Vector3(x,2.92,z),s) : null;
+      if(light){ light.diffuse=new Color3(1,.52,.25); light.intensity=2.6; light.range=15; }
       torchLights.push({light,flame,core,phase:i*1.7});
     }
     s.onBeforeRenderObservable.add(()=>{
       const t=performance.now()*.006;
       torchLights.forEach(o=>{
         const flicker=.90+Math.sin(t+o.phase)*.065+Math.sin(t*2.3+o.phase)*.035;
-        o.light.intensity=2.6*flicker;
+        if(o.light) o.light.intensity=2.6*flicker;
         o.flame.scaling.y=1.45+Math.sin(t*1.7+o.phase)*.13;
         o.core.scaling.y=1.35+Math.sin(t*2.1+o.phase)*.12;
       });
