@@ -64,6 +64,40 @@ function makeCaveShell(scene, material) {
   return shell;
 }
 
+
+function makeCrystalPocket(scene, material, center = new Vector3(0, 1.05, 18.2)) {
+  const rows=28, cols=64, rx=1.95, ry=1.28, rz=1.05;
+  const positions=[],indices=[],uvs=[],normals=[];
+  const vertex=(r,col)=>{
+    const phi=Math.PI*r/rows,theta=Math.PI*2*col/cols;
+    const n=hashNoise(r,col,63);
+    const x=Math.sin(phi)*Math.cos(theta)*rx*(1+n*.025);
+    const y=Math.cos(phi)*ry*(1+n*.025);
+    const z=Math.sin(phi)*Math.sin(theta)*rz*(1+n*.025);
+    return new Vector3(x,y,z);
+  };
+  for(let r=0;r<=rows;r++)for(let col=0;col<=cols;col++){
+    const v=vertex(r,col);
+    positions.push(center.x+v.x,center.y+v.y,center.z+v.z);
+    uvs.push(col/cols,r/rows);
+  }
+  const isPocketOpening=(a,b,c)=>{
+    const p=a.add(b).add(c).scale(1/3).subtract(center);
+    const ellipse=(p.x/1.20)**2+(p.y/.76)**2;
+    return p.z<-.20 && ellipse<1.0;
+  };
+  for(let r=0;r<rows;r++)for(let col=0;col<cols;col++){
+    const a=r*(cols+1)+col,b=a+cols+1;
+    const p0=vertex(r,col),p1=vertex(r,col+1),p2=vertex(r+1,col),p3=vertex(r+1,col+1);
+    if(!isPocketOpening(p0,p2,p1))indices.push(a,b,a+1);
+    if(!isPocketOpening(p1,p2,p3))indices.push(a+1,b,b+1);
+  }
+  VertexData.ComputeNormals(positions,indices,normals);
+  const vd=new VertexData();vd.positions=positions;vd.indices=indices;vd.normals=normals;vd.uvs=uvs;
+  const shell=new Mesh('rough host rock around open crystal pocket',scene);
+  vd.applyToMesh(shell);shell.material=material;shell.checkCollisions=true;shell.isPickable=false;
+  return shell;
+}
 function makeUnevenFloor(scene, material) {
   const nX = 30;
   const nZ = 100;
@@ -353,15 +387,8 @@ export class CaveScene {
     }
 
     // 紫晶礦脈母岩
-    const mound = MeshBuilder.CreatePolyhedron(
-      'amethyst-bearing host rock',
-      { type: 2, size: 2.15 },
-      s
-    );
-
-    mound.position = new Vector3(0, 1.05, 18.2);
-    mound.scaling = new Vector3(1.7, 0.9, 0.8);
-    mound.material = basalt;
+    // A rough natural host-rock shell with a real opening; crystals sit inside the pocket.
+    makeCrystalPocket(s, basalt, new Vector3(0, 1.05, 18.2));
 
     this.mineralClusters = [];
 
