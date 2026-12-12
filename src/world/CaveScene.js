@@ -12,35 +12,38 @@ function hashNoise(a, b, c) {
 }
 
 function makeCaveShell(scene, material) {
-  // Displaced continuous rock shell: broad geological undulations plus smaller chipped relief.
-  const longitudinal = 96, radial = 72, length = 34;
+  // Upper half only: a continuous arched roof with open lower sides, not a closed tube.
+  const longitudinal = 120, radial = 84, length = 34;
   const positions = [], indices = [], uvs = [], normals = [];
   for (let zi = 0; zi <= longitudinal; zi++) {
     const z = -9 + length * zi / longitudinal;
     for (let ai = 0; ai <= radial; ai++) {
-      const t = Math.PI * 2 * ai / radial;
-      const broad = Math.sin(z * .31 + Math.sin(t * 3.0) * 1.2) * .16
-        + Math.sin(t * 5.0 + z * .17) * .10;
-      const broken = hashNoise(zi * .7, ai * .8, 41) * .16
-        + hashNoise(zi * 2.4, ai * 2.1, 17) * .055;
-      const radius = 4.55 + broad + broken;
-      const vertical = 3.12 + Math.sin(z * .22) * .16 + broad * .72 + broken;
+      const t = Math.PI * ai / radial;
+      const broad = Math.sin(z * .27 + Math.sin(t * 2.7) * 1.1) * .20
+        + Math.sin(t * 4.3 + z * .13) * .12;
+      const medium = Math.sin(z * .91 + t * 7.0) * .045
+        + Math.cos(z * .54 - t * 11.0) * .035;
+      const fine = hashNoise(zi * 1.7, ai * 1.4, 41) * .055
+        + hashNoise(zi * 4.1, ai * 3.8, 17) * .018;
+      const relief = broad + medium + fine;
+      const radius = 4.45 + relief;
+      const vertical = 3.12 + relief * .78 + Math.sin(z * .19) * .12;
       const x = Math.cos(t) * radius;
-      const y = .62 + Math.sin(t) * vertical;
+      const y = .12 + Math.sin(t) * vertical;
       positions.push(x, y, z);
-      uvs.push(ai / radial * 3, zi / longitudinal * 5);
+      uvs.push(ai / radial * 3.5, zi / longitudinal * 6);
     }
   }
   for (let zi = 0; zi < longitudinal; zi++) {
     for (let ai = 0; ai < radial; ai++) {
       const p = zi * (radial + 1) + ai, q = p + radial + 1;
-      indices.push(p, q, p + 1, p + 1, q, q + 1);
+      indices.push(p, p + 1, q, p + 1, q + 1, q);
     }
   }
   VertexData.ComputeNormals(positions, indices, normals);
   const vd = new VertexData();
   vd.positions = positions; vd.indices = indices; vd.normals = normals; vd.uvs = uvs;
-  const shell = new Mesh('displaced rugged natural cave rock shell', scene);
+  const shell = new Mesh('continuous rugged arched cave roof', scene);
   vd.applyToMesh(shell);
   shell.material = material;
   shell.material.backFaceCulling = false;
@@ -84,8 +87,8 @@ function makeCrystalPocket(scene, material, center = new Vector3(0, 1.05, 18.2))
   return shell;
 }
 function makeUnevenFloor(scene, material) {
-  const nX = 30;
-  const nZ = 100;
+  const nX = 64;
+  const nZ = 180;
   const w = 9.1;
   const l = 34;
 
@@ -103,7 +106,7 @@ function makeUnevenFloor(scene, material) {
         -0.08 +
         0.045 * Math.sin(pz * 0.8 + px * 0.7) +
         0.025 * Math.cos(px * 2.3 + pz * 0.45) +
-        hashNoise(x, z, 8) * 0.018;
+        hashNoise(x, z, 8) * 0.045 + hashNoise(x*2.7,z*2.5,19)*.018;
 
       positions.push(px, height, pz);
       uvs.push(x / nX * 4, z / nZ * 12);
@@ -241,11 +244,11 @@ export class CaveScene {
 
     // Tileable procedural detail maps: mineral grain, damp rock pores and timber fibres.
     const basaltMaps = createSurfaceTexture(s, 'basalt strata', 'rock');
-    basalt.albedoTexture = basaltMaps.albedo; basalt.bumpTexture = basaltMaps.bump; basalt.bumpTexture.level = 0.32;
+    basalt.albedoTexture = basaltMaps.albedo; basalt.bumpTexture = basaltMaps.bump; basalt.bumpTexture.level = 0.48;
     const wetMaps = createSurfaceTexture(s, 'wet basalt grain', 'rock');
-    wetBasalt.albedoTexture = wetMaps.albedo; wetBasalt.bumpTexture = wetMaps.bump; wetBasalt.bumpTexture.level = 0.38;
+    wetBasalt.albedoTexture = wetMaps.albedo; wetBasalt.bumpTexture = wetMaps.bump; wetBasalt.bumpTexture.level = 0.52;
     const floorMaps = createSurfaceTexture(s, 'gravel fine grain', 'rock');
-    floorMat.albedoTexture = floorMaps.albedo; floorMat.bumpTexture = floorMaps.bump; floorMat.bumpTexture.level = 0.16;
+    floorMat.albedoTexture = floorMaps.albedo; floorMat.bumpTexture = floorMaps.bump; floorMat.bumpTexture.level = 0.28;
     const woodMaps = createSurfaceTexture(s, 'aged timber fibre', 'wood');
     wood.albedoTexture = woodMaps.albedo; wood.bumpTexture = woodMaps.bump; wood.bumpTexture.level = 0.12;
 
@@ -313,26 +316,26 @@ export class CaveScene {
     makeUnevenFloor(s, floorMat);
 
     // 岩壁突出結構
-    for (let i = 0; i < 22; i++) {
+    for (let i = 0; i < 14; i++) {
       const side = i % 2 === 0 ? -1 : 1;
       const z = -7 + (i * 1.37) % 30;
 
       const b = MeshBuilder.CreatePolyhedron(
         'basalt wall outcrop ' + i,
-        { type: 1, size: 0.42 + (i % 5) * 0.13 },
+        { type: 1, size: 0.34 + (i % 5) * 0.09 },
         s
       );
 
       b.position = new Vector3(
-        side * (4.0 + (i % 3) * 0.16),
+        side * (3.92 + (i % 3) * 0.10),
         0.20 + (i % 6) * 0.52,
         z
       );
 
       b.scaling = new Vector3(
-        1.15 + (i % 3) * 0.28,
-        1.05 + (i % 4) * 0.30,
-        1.10 + (i % 2) * 0.24
+        0.95 + (i % 3) * 0.18,
+        0.90 + (i % 4) * 0.20,
+        0.95 + (i % 2) * 0.16
       );
 
       b.rotation = new Vector3(i * 0.23, i * 0.67, i * 0.17);
