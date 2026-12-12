@@ -1,5 +1,4 @@
-import { Engine } from '@babylonjs/core/Engines/engine.js';
-import { Scene } from '@babylonjs/core/scene.js';
+import { Engine, Scene } from '@babylonjs/core';
 
 export class Game {
   constructor(containerId) {
