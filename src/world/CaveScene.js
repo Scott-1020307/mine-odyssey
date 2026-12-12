@@ -403,7 +403,7 @@ export class CaveScene {
     }
 
     // 礦坑入口木支架
-    for (const z of [-7.5, -3.6]) {
+    for (const z of [-7.5, -3.6, 1.5, 6.6, 11.7, 16.8]) {
       for (const x of [-3.35, 3.35]) {
         const post = MeshBuilder.CreateBox(
           'aged timber post',
@@ -415,6 +415,12 @@ export class CaveScene {
         post.rotation.z = x < 0 ? -0.025 : 0.025;
         post.material = wood;
         post.checkCollisions = true;
+        const brace = MeshBuilder.CreateBox('heavy diagonal mine timber brace', { width: .16, height: 1.85, depth: .18 }, s);
+        brace.position.set(x < 0 ? x + .56 : x - .56, 2.18, z + (x < 0 ? .16 : -.16));
+        brace.rotation.z = x < 0 ? -.48 : .48;
+        brace.rotation.x = x < 0 ? .10 : -.10;
+        brace.material = wood;
+        brace.checkCollisions = true;
       }
 
       const beam = MeshBuilder.CreateBox(
@@ -427,6 +433,22 @@ export class CaveScene {
       beam.rotation.z = 0.012;
       beam.material = wood;
       beam.checkCollisions = true;
+      const cap = MeshBuilder.CreateBox('mine support upper cap timber', { width: 6.95, height: .12, depth: .34 }, s);
+      cap.position.set(0, 3.04, z);
+      cap.material = wood;
+      cap.checkCollisions = true;
+    }
+
+    // Heavy irregular rubble banks along both sides, leaving a walkable central track.
+    for (let i = 0; i < 150; i++) {
+      const side = i % 2 === 0 ? -1 : 1;
+      const size = .12 + ((i * 7) % 9) * .055;
+      const rock = MeshBuilder.CreatePolyhedron('angular mine scree fragment ' + i, { type: (i % 3) + 1, size }, s);
+      rock.position.set(side * (2.75 + ((i * 13) % 11) * .13), -.12 + size * .18, -8 + ((i * 17) % 250) * .10);
+      rock.scaling.set(.8 + (i % 4) * .22, .42 + (i % 3) * .20, .9 + (i % 5) * .15);
+      rock.rotation.set(i * .17, i * .71, i * .23);
+      rock.material = i % 4 === 0 ? basalt : wetBasalt;
+      rock.isPickable = false;
     }
 
     // 地面碎石
