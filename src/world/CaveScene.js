@@ -89,8 +89,8 @@ function makeCrystalPocket(scene, material, center = new Vector3(0, 1.05, 18.2))
   for(let r=0;r<rows;r++)for(let col=0;col<cols;col++){
     const a=r*(cols+1)+col,b=a+cols+1;
     const p0=vertex(r,col),p1=vertex(r,col+1),p2=vertex(r+1,col),p3=vertex(r+1,col+1);
-    if(!isPocketOpening(p0,p2,p1))indices.push(a,b,a+1);
-    if(!isPocketOpening(p1,p2,p3))indices.push(a+1,b,b+1);
+    if(!isPocketOpening(p0,p2,p1))indices.push(a,a+1,b);
+    if(!isPocketOpening(p1,p2,p3))indices.push(a+1,b+1,b);
   }
   VertexData.ComputeNormals(positions,indices,normals);
   const vd=new VertexData();vd.positions=positions;vd.indices=indices;vd.normals=normals;vd.uvs=uvs;
