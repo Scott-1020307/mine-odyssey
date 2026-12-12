@@ -200,32 +200,48 @@ export class CaveScene {
       'amethyst quartz | preview specimen', s
     );
     amethyst.albedoColor = this.mineConfig.color;
-    amethyst.roughness = 0.2;
-    amethyst.metallic = 0.04;
-    amethyst.emissiveColor = this.mineConfig.light;
+    amethyst.roughness = 0.24;
+    amethyst.metallic = 0.0;
+    amethyst.emissiveColor = this.mineConfig.light.scale(0.12);
+    amethyst.useVertexColors = true;
+    amethyst.clearCoat.isEnabled = true;
+    amethyst.clearCoat.intensity = 0.52;
+    amethyst.clearCoat.roughness = 0.12;
 
     const amethystLight = new PBRMaterial(
       'pale amethyst crystal facets', s
     );
     amethystLight.albedoColor = this.mineConfig.pale;
-    amethystLight.roughness = 0.16;
-    amethystLight.metallic = 0.025;
-    amethystLight.emissiveColor = new Color3(0.08, 0.035, 0.14);
+    amethystLight.roughness = 0.20;
+    amethystLight.metallic = 0.0;
+    amethystLight.emissiveColor = new Color3(0.012, 0.006, 0.022);
+    amethystLight.useVertexColors = true;
+    amethystLight.clearCoat.isEnabled = true;
+    amethystLight.clearCoat.intensity = 0.62;
+    amethystLight.clearCoat.roughness = 0.10;
 
     const amethystDeep = new PBRMaterial(
       'deep violet amethyst facets', s
     );
     amethystDeep.albedoColor = this.mineConfig.deep;
-    amethystDeep.roughness = 0.23;
-    amethystDeep.metallic = 0.035;
-    amethystDeep.emissiveColor = new Color3(0.09, 0.018, 0.17);
+    amethystDeep.roughness = 0.28;
+    amethystDeep.metallic = 0.0;
+    amethystDeep.emissiveColor = new Color3(0.01, 0.002, 0.018);
+    amethystDeep.useVertexColors = true;
+    amethystDeep.clearCoat.isEnabled = true;
+    amethystDeep.clearCoat.intensity = 0.42;
+    amethystDeep.clearCoat.roughness = 0.16;
 
     const quartz = new PBRMaterial(
       'milky quartz crystal facets', s
     );
     quartz.albedoColor = new Color3(0.68, 0.70, 0.72);
-    quartz.roughness = 0.24;
-    quartz.metallic = 0.015;
+    quartz.roughness = 0.30;
+    quartz.metallic = 0.0;
+    quartz.useVertexColors = true;
+    quartz.clearCoat.isEnabled = true;
+    quartz.clearCoat.intensity = 0.42;
+    quartz.clearCoat.roughness = 0.18;
 
     // 建立洞穴
     makeCaveShell(s, wetBasalt);
@@ -351,11 +367,11 @@ export class CaveScene {
 
     clusterLayout.forEach((layout, cluster) => {
       const members = [];
-      const count = cluster === 0 ? 5 : 4;
+      const count = cluster === 0 ? 9 : 7;
 
       for (let j = 0; j < count; j++) {
-        const h = (0.42 + (j % 4) * 0.16) * layout.scale;
-        const r = (0.075 + (j % 3) * 0.018) * layout.scale;
+        const h = (0.48 + (j % 5) * 0.17 + hashNoise(cluster, j, 21) * 0.07) * layout.scale;
+        const r = (0.085 + (j % 4) * 0.018) * layout.scale;
 
         const material =
           j % 4 === 0 ? amethystLight :
@@ -368,20 +384,22 @@ export class CaveScene {
           {
             height: h,
             radius: r,
-            rotation: cluster * 1.7 + j * 0.61,
+            rotation: cluster * 1.7 + j * 0.61 + hashNoise(j, cluster, 8) * .22,
+            seed: cluster * 19 + j * 7 + 1,
+            tint: j % 4 === 0 ? [0.88,0.86,0.93] : j % 3 === 0 ? [0.62,0.57,0.76] : [0.78,0.74,0.88],
             material,
             isPickable: true
           }
         );
 
         crystal.position = new Vector3(
-          layout.x + (j % 3 - 0.9) * 0.17 * layout.scale,
-          layout.y + (j % 2) * 0.12,
-          layout.z + (Math.floor(j / 3) - 0.45) * 0.16
+          layout.x + (j % 3 - 0.9) * 0.19 * layout.scale + hashNoise(j, cluster, 3) * .05,
+          layout.y + (j % 2) * 0.12 + hashNoise(j, cluster, 4) * .045,
+          layout.z + (Math.floor(j / 3) - 0.8) * 0.15 + hashNoise(j, cluster, 5) * .05
         );
 
-        crystal.rotation.x = (j % 3 - 1) * 0.12;
-        crystal.rotation.z = (j % 4 - 1.5) * 0.09;
+        crystal.rotation.x = (j % 3 - 1) * 0.12 + hashNoise(j, cluster, 14) * .07;
+        crystal.rotation.z = (j % 4 - 1.5) * 0.09 + hashNoise(j, cluster, 15) * .06;
 
         members.push(crystal);
       }
@@ -438,7 +456,7 @@ export class CaveScene {
     );
 
     crystalGlow.diffuse = new Color3(0.42, 0.20, 0.72);
-    crystalGlow.intensity = 0.9;
+    crystalGlow.intensity = 0.18;
     crystalGlow.range = 8;
 
     // 玩家頭燈
