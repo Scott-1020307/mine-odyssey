@@ -13,7 +13,7 @@ function valueNoise(x, y, scale, seed) {
 }
 
 export function createSurfaceTexture(scene, name, kind = 'rock') {
-  const size = 256;
+  const size = 512;
   const albedo = new DynamicTexture(name + ' albedo', { width: size, height: size }, scene, false);
   const bump = new DynamicTexture(name + ' height detail', { width: size, height: size }, scene, false);
   const a = albedo.getContext(), b = bump.getContext();
@@ -21,13 +21,15 @@ export function createSurfaceTexture(scene, name, kind = 'rock') {
   const heightField = new Float32Array(size * size);
   for (let y=0;y<size;y++) for (let x=0;x<size;x++) {
     const i=y*size+x;
-    const broad=valueNoise(x,y,96,11)*.48 + valueNoise(x,y,38,29)*.28 + valueNoise(x,y,12,53)*.17 + valueNoise(x,y,4,91)*.07;
-    const grain=valueNoise(x,y,2,117)-.5;
+    const broad=valueNoise(x,y,180,11)*.38 + valueNoise(x,y,72,29)*.25 + valueNoise(x,y,24,53)*.20 + valueNoise(x,y,7,91)*.11 + valueNoise(x,y,2,101)*.06;
+    const grain=valueNoise(x,y,1.8,117)-.5;
+    const fracture=Math.pow(Math.max(0,1-Math.abs(valueNoise(x*1.15,y*.72,34,141)-.5)*18),10);
+    const pits=Math.pow(valueNoise(x,y,5,163),7);
     let h= broad;
     if(kind==='rock') {
       const strata=Math.sin(y*.026 + valueNoise(x,y,65,7)*2.2 + Math.sin(x*.009)*1.4);
       const fissure=Math.pow(Math.max(0,1-Math.abs(valueNoise(x,y,20,41)-.5)*5),8);
-      h += strata*.08 + grain*.07 - fissure*.035;
+      h += strata*.13 + grain*.11 - fissure*.075 - fracture*.11 + (pits-.12)*.10;
     } else if(kind==='wood') {
       h += Math.sin(y*.035 + valueNoise(x,y,70,13)*1.8)*.11 + grain*.025;
     } else if(kind==='metal') {
@@ -41,7 +43,12 @@ export function createSurfaceTexture(scene, name, kind = 'rock') {
     const i=y*size+x, p=i*4;
     const h=heightField[i], variation=Math.max(0,Math.min(255,132+h*88));
     let r=variation,g=variation,bl=variation;
-    if(kind==='rock'){r=variation*.78;g=variation*.66;bl=variation*.49;}
+    if(kind==='rock'){
+      const rust=valueNoise(x,y,46,211)*18, cool=valueNoise(x,y,19,219)*14;
+      r=variation*.72+rust;g=variation*.66+cool*.45;bl=variation*.58+cool;
+      const darkCrack=Math.max(fissure*58,fracture*82);
+      r-=darkCrack;g-=darkCrack*.92;bl-=darkCrack*.82;
+    }
     else if(kind==='wood'){r=variation*1.13;g=variation*.79;bl=variation*.54;}
     else if(kind==='metal'){r=variation*.88;g=variation*.93;bl=variation;}
     else {r=variation*.76;g=variation*.82;bl=variation*.78;}
@@ -50,10 +57,9 @@ export function createSurfaceTexture(scene, name, kind = 'rock') {
     imageA.data[p+2]=Math.max(0,Math.min(255,bl)); imageA.data[p+3]=255;
     const left=heightField[y*size+Math.max(0,x-1)], right=heightField[y*size+Math.min(size-1,x+1)];
     const up=heightField[Math.max(0,y-1)*size+x], down=heightField[Math.min(size-1,y+1)*size+x];
-    const normal=128+(right-left+down-up)*285;
-    imageB.data[p]=Math.max(0,Math.min(255,normal));
-    imageB.data[p+1]=Math.max(0,Math.min(255,normal));
-    imageB.data[p+2]=Math.max(0,Math.min(255,normal)); imageB.data[p+3]=255;
+    const nx=Math.max(0,Math.min(255,128+(left-right)*760));
+    const ny=Math.max(0,Math.min(255,128+(up-down)*760));
+    imageB.data[p]=nx; imageB.data[p+1]=ny; imageB.data[p+2]=248; imageB.data[p+3]=255;
   }
   a.putImageData(imageA,0,0); b.putImageData(imageB,0,0);
   for(const t of [albedo,bump]){
@@ -70,7 +76,7 @@ export function createSurfaceTexture(scene, name, kind = 'rock') {
  * remains in the PBR material so the same surface can serve several minerals.
  */
 export function createCrystalSurfaceTextures(scene, name = 'natural crystal skin') {
-  const size=256;
+  const size=512;
   const albedo=new DynamicTexture(name+' albedo',{width:size,height:size},scene,false);
   const roughness=new DynamicTexture(name+' roughness',{width:size,height:size},scene,false);
   const bump=new DynamicTexture(name+' micro relief',{width:size,height:size},scene,false);
@@ -79,9 +85,9 @@ export function createCrystalSurfaceTextures(scene, name = 'natural crystal skin
   const field=new Float32Array(size*size);
   for(let y=0;y<size;y++)for(let x=0;x<size;x++){
     const i=y*size+x;
-    const cloud=valueNoise(x,y,112,31)*.48+valueNoise(x,y,42,47)*.32+valueNoise(x,y,13,71)*.20;
+    const cloud=valueNoise(x,y,190,31)*.38+valueNoise(x,y,76,47)*.30+valueNoise(x,y,25,71)*.22+valueNoise(x,y,6,81)*.10;
     const zoning=Math.sin(y*.021+valueNoise(x,y,55,17)*1.7)*.035;
-    const scratch=Math.pow(Math.max(0,1-Math.abs(valueNoise(x,y,7,91)-.5)*8),12);
+    const scratch=Math.pow(Math.max(0,1-Math.abs(valueNoise(x,y,9,91)-.5)*11),14);
     const dust=valueNoise(x,y,3,131)>.78?1:0;
     field[i]=cloud+zoning-scratch*.055;
     const p=i*4;
@@ -99,8 +105,9 @@ export function createCrystalSurfaceTextures(scene, name = 'natural crystal skin
     const i=y*size+x,p=i*4;
     const l=field[y*size+Math.max(0,x-1)],r=field[y*size+Math.min(size-1,x+1)];
     const u=field[Math.max(0,y-1)*size+x],d=field[Math.min(size-1,y+1)*size+x];
-    const n=Math.max(0,Math.min(255,128+(r-l+d-u)*2500));
-    bi.data[p]=128;bi.data[p+1]=n;bi.data[p+2]=128;bi.data[p+3]=255;
+    const nx=Math.max(0,Math.min(255,128+(l-r)*1100));
+    const ny=Math.max(0,Math.min(255,128+(u-d)*1100));
+    bi.data[p]=nx;bi.data[p+1]=ny;bi.data[p+2]=248;bi.data[p+3]=255;
   }
   ac.putImageData(ai,0,0);rc.putImageData(ri,0,0);bc.putImageData(bi,0,0);
   for(const t of [albedo,roughness,bump]){
