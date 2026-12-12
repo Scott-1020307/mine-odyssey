@@ -568,12 +568,31 @@ export class CaveScene {
     cabinBox('cabin front porch deck',4.4,.16,1.8,0,-.06,-9.0,cabinFloor);
     for(const x of [-1.85,1.85]) cabinBox('cabin porch timber post',.13,2.5,.13,x,1.18,-8.35,wood);
     cabinBox('field cabin rear wall',8.4,3.5,.22,0,1.55,-20.05,cabinWall);
-    cabinBox('field cabin left wall',.22,3.5,10.2,-4.1,1.55,-15.0,cabinWall);
-    cabinBox('field cabin right wall',.22,3.5,10.2,4.1,1.55,-15.0,cabinWall);
+    // Side walls have broad windows so daylight reaches the bed and workbench.
+    for (const x of [-4.1, 4.1]) {
+      for (const z of [-18.55, -11.45]) cabinBox('cabin side wall solid section',.22,3.5,3.0,x,1.55,z,cabinWall);
+      cabinBox('cabin window lower wall',.22,.85,2.55,x,.425,-15.0,cabinWall);
+      cabinBox('cabin window upper wall',.22,.95,2.55,x,3.025,-15.0,cabinWall);
+      cabinBox('cabin window front jamb',.22,1.7,.12,x,1.72,-16.32,cabinWall);
+      cabinBox('cabin window rear jamb',.22,1.7,.12,x,1.72,-13.68,cabinWall);
+      cabinBox('cabin window sill',.34,.12,2.72,x,1.02,-15.0,cabinFloor);
+      cabinBox('cabin window lintel',.28,.12,2.72,x,2.52,-15.0,cabinFloor);
+      const paneMat = new PBRMaterial('cabin window daylight glass '+x,s);
+      paneMat.albedoColor = new Color3(.58,.75,.82); paneMat.alpha = .20;
+      paneMat.metallic = 0; paneMat.roughness = .18; paneMat.backFaceCulling = false;
+      const pane = MeshBuilder.CreatePlane('cabin window glass '+x,{width:2.5,height:1.38},s);
+      pane.position.set(x < 0 ? -3.975 : 3.975,1.77,-15.0); pane.rotation.y = Math.PI/2;
+      pane.material = paneMat; pane.isPickable = false;
+    }
     // Front wall is split around a wide open doorway leading directly to the mine tunnel.
     cabinBox('cabin front wall left',2.65,3.5,.22,-2.85,1.55,-9.95,cabinWall);
     cabinBox('cabin front wall right',2.65,3.5,.22,2.85,1.55,-9.95,cabinWall);
     cabinBox('cabin doorway lintel',3.1,.55,.24,0,3.02,-9.95,cabinWall);
+    // Visible timber plank rhythm gives the cabin a hand-built log-cabin character.
+    for (let i=0;i<9;i++) {
+      const z=-19.35+i*.55;
+      cabinBox('cabin rear wall vertical timber seam '+i,.025,3.15,.035,-3.965,1.55,z,leather);
+    }
     // Bed, mattress, folded blanket and bedside crate.
     cabinBox('cabin bed frame',2.15,.32,1.15,-2.65,.05,-17.7,leather);
     cabinBox('cabin mattress',2.05,.20,1.05,-2.65,.30,-17.7,fabric);
