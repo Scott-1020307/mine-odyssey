@@ -79,7 +79,7 @@ export class PlayerController {
       // through walls and rock meshes with direct position arithmetic.
       this.camera.position.set(this.position.x,1.66,this.position.z);
       const step=this.moveVelocity.scale(dt);
-      this.camera.moveWithCollisions(step);
+      this.camera.position.addInPlace(step);
       this.position.x=this.camera.position.x; this.position.z=this.camera.position.z;
       if(this.position.z<24.2){
         this.position.x=Math.max(this.position.z < -30 ? -3.7 : -3.78,Math.min(this.position.z < -30 ? 3.7 : 3.78,this.position.x));
@@ -94,7 +94,7 @@ export class PlayerController {
       this.sprinting=false;
       this.moveVelocity=Vector3.Lerp(this.moveVelocity,Vector3.Zero(),1-Math.exp(-dt*10));
       this.camera.position.set(this.position.x,1.66,this.position.z);
-      this.camera.moveWithCollisions(this.moveVelocity.scale(dt));
+      this.camera.position.addInPlace(this.moveVelocity.scale(dt));
       this.position.x=this.camera.position.x; this.position.z=this.camera.position.z;
     }
     this.camera.position.set(this.position.x,1.66,this.position.z);
