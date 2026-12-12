@@ -161,7 +161,7 @@ export class CaveScene {
 
     s.fogMode = 3;
     s.fogColor = new Color3(0.075, 0.085, 0.082);
-    s.fogDensity = 0.0022;
+    s.fogDensity = 0.0065;
     s.imageProcessingConfiguration.toneMappingEnabled = true;
     s.imageProcessingConfiguration.exposure = 1.05;
     s.imageProcessingConfiguration.contrast = 1.32;
@@ -173,7 +173,7 @@ export class CaveScene {
       s
     );
 
-    hemi.intensity = 0.82;
+    hemi.intensity = 0.48;
     hemi.diffuse = new Color3(0.48, 0.43, 0.36);
     hemi.groundColor = new Color3(0.075, 0.055, 0.038);
 
@@ -185,17 +185,17 @@ export class CaveScene {
     );
 
     entrance.position = new Vector3(0, 5, -10);
-    entrance.intensity = 0.9;
+    entrance.intensity = 1.35;
     entrance.diffuse = new Color3(0.88, 0.72, 0.52);
 
     // 岩石材質
     const basalt = new PBRMaterial('basalt | matte mineral surface', s);
-    basalt.albedoColor = new Color3(0.30, 0.245, 0.18);
+    basalt.albedoColor = new Color3(0.24, 0.205, 0.16);
     basalt.roughness = 0.96;
     basalt.metallic = 0.015;
 
     const wetBasalt = new PBRMaterial('basalt | damp dark surface', s);
-    wetBasalt.albedoColor = new Color3(0.16, 0.145, 0.12);
+    wetBasalt.albedoColor = new Color3(0.105, 0.105, 0.095);
     wetBasalt.roughness = 0.68;
     wetBasalt.metallic = 0.07;
 
@@ -241,6 +241,12 @@ export class CaveScene {
       rubble.position.set(side * (5.2 + (i % 6) * .72), -.03, -28 - (i * .53) % 12);
       rubble.scaling.set(1.5, .65, 1.0); rubble.material = boulderMat; rubble.isPickable = false;
     }
+
+    // High-resolution wood grain is also applied to the cabin, not only to mine supports.
+    const cabinWoodMaps=createSurfaceTexture(s,'sunlit cabin pine boards','wood');
+    cabinWall.albedoTexture=cabinWoodMaps.albedo;cabinWall.bumpTexture=cabinWoodMaps.bump;cabinWall.bumpTexture.level=.22;
+    cabinFloor.albedoTexture=cabinWoodMaps.albedo;cabinFloor.bumpTexture=cabinWoodMaps.bump;cabinFloor.bumpTexture.level=.18;
+    wood.albedoTexture=cabinWoodMaps.albedo;wood.bumpTexture=cabinWoodMaps.bump;wood.bumpTexture.level=.24;
 
     // Tileable procedural detail maps: mineral grain, damp rock pores and timber fibres.
     const basaltMaps = createSurfaceTexture(s, 'basalt strata', 'rock');
@@ -591,7 +597,7 @@ export class CaveScene {
     );
 
     this.headlamp.diffuse = new Color3(1, 0.88, 0.70);
-    this.headlamp.intensity = 8.2;
+    this.headlamp.intensity = 10.5;
     this.headlamp.range = 38;
 
     // 礦區旁的常駐小屋：玩家從有生活家具的安全屋出發，再走向礦道。
@@ -612,8 +618,16 @@ export class CaveScene {
     };
     cabinBox('field cabin floor',8.4,.22,10.2,0,-.20,-15.0,cabinFloor);
     cabinBox('field cabin ceiling',8.5,.22,10.2,0,3.45,-15.0,cabinWall);
-    const roofLeft=cabinBox('cabin pitched roof left',4.55,.22,10.8,-2.12,3.72,-15.0,leather); roofLeft.rotation.z=-.48;
-    const roofRight=cabinBox('cabin pitched roof right',4.55,.22,10.8,2.12,3.72,-15.0,leather); roofRight.rotation.z=.48;
+    const roofLeft=cabinBox('cabin pitched roof left',4.55,.22,10.8,-2.12,3.72,-15.0,wood); roofLeft.rotation.z=-.48;
+    const roofRight=cabinBox('cabin pitched roof right',4.55,.22,10.8,2.12,3.72,-15.0,wood); roofRight.rotation.z=.48;
+    // Visible narrow roof-board battens break up the large flat roof surfaces.
+    for(let i=0;i<18;i++){
+      const z=-20.1+i*.60;
+      for(const side of [-1,1]){
+        const rib=cabinBox('cabin roof plank batten '+i+' '+side,.055,.10, .48,side*2.12,3.77,z,leather);
+        rib.rotation.z=side<0?-.48:.48;
+      }
+    }
     cabinBox('cabin front porch deck',4.4,.16,1.8,0,-.06,-9.0,cabinFloor);
     for(const x of [-1.85,1.85]) cabinBox('cabin porch timber post',.13,2.5,.13,x,1.18,-8.35,wood);
     cabinBox('field cabin rear wall',8.4,3.5,.22,0,1.55,-20.05,cabinWall);
