@@ -349,6 +349,41 @@ export class CaveScene {
       b.checkCollisions = true;
     }
 
+    // Larger fractured rock plates embedded into the roof and shoulders.
+    // They break the smooth tube silhouette and create real overlapping cave relief.
+    for(let i=0;i<78;i++){
+      const z=-8.2+(i*7.31)%31.0;
+      const band=i%3;
+      let x,y;
+      if(band===0){
+        const side=i%2===0?-1:1;
+        x=side*(3.68+((i*5)%7)*.075);
+        y=.45+((i*11)%19)*.16;
+      }else{
+        const angle=.34+((i*17)%24)/24*2.46;
+        x=Math.cos(angle)*3.95;
+        y=.16+Math.sin(angle)*2.83;
+      }
+      const size=.28+((i*13)%9)*.085;
+      const slab=MeshBuilder.CreatePolyhedron('fractured cave wall plate '+i,{type:(i%4)+1,size},s);
+      slab.position.set(x,y,z);
+      slab.scaling.set(.72+((i*3)%5)*.24,.62+((i*7)%6)*.22,.48+((i*11)%5)*.20);
+      slab.rotation.set(i*.31,i*.73,i*.19);
+      slab.material=i%5===0?basalt:wetBasalt;
+      slab.isPickable=false;
+    }
+    // A broken scree apron at the base of the walls; keep the centre track open.
+    for(let i=0;i<110;i++){
+      const side=i%2===0?-1:1;
+      const size=.09+((i*7)%8)*.055;
+      const stone=MeshBuilder.CreatePolyhedron('angular cave floor scree '+i,{type:(i%3)+1,size},s);
+      stone.position.set(side*(2.75+((i*13)%10)*.14),-.02+size*.10,-7.5+((i*19)%300)*.095);
+      stone.scaling.set(1.15+((i*3)%4)*.25,.38+((i*5)%4)*.20,.82+((i*7)%4)*.22);
+      stone.rotation.set(i*.17,i*.61,i*.23);
+      stone.material=i%4===0?basalt:wetBasalt;
+      stone.isPickable=false;
+    }
+
     // Wall-mounted oil torches: warm flame meshes and local light pools along the tunnel.
     const torchWood = new PBRMaterial('soot-dark torch wood', s);
     torchWood.albedoColor = new Color3(.105,.062,.032); torchWood.roughness = .96;
