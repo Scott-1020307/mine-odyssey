@@ -1,4 +1,4 @@
-import { Vector3, Color3, MeshBuilder, StandardMaterial } from '@babylonjs/core';
+import { Vector3, Color3, MeshBuilder, StandardMaterial, PBRMaterial } from '@babylonjs/core';
 import { SoundManager } from '../audio/SoundManager.js';
 
 export class MiningSystem {
@@ -9,13 +9,31 @@ export class MiningSystem {
     this.createHammer(); this.createImpactMaterial(); this.bindInput(); this.updateCounter();
   }
   createHammer() {
-    const s = this.game.scene, anchor = this.player.handAnchor || this.player.camera;
-    const handleMat = new StandardMaterial('hammer handle material', s); handleMat.diffuseColor = new Color3(.25, .14, .075);
-    const metalMat = new StandardMaterial('hammer steel material', s); metalMat.diffuseColor = new Color3(.34, .38, .40); metalMat.specularColor = new Color3(.5, .5, .5);
-    this.hammer = MeshBuilder.CreateBox('geological hammer handle', { width: .075, height: .48, depth: .075 }, s);
-    this.hammer.parent = anchor; this.hammer.position = new Vector3(0, 0, 0); this.hammer.rotation = new Vector3(.12, 0, -.25); this.hammer.material = handleMat;
-    this.hammerHead = MeshBuilder.CreateBox('geological hammer head', { width: .34, height: .105, depth: .12 }, s);
-    this.hammerHead.parent = this.hammer; this.hammerHead.position = new Vector3(0, .22, 0); this.hammerHead.material = metalMat; this.hammerHead.rotation.z = .08;
+    const s=this.game.scene,anchor=this.player.handAnchor||this.player.camera;
+    const wood=new PBRMaterial('oiled ash hammer haft',s);
+    wood.albedoColor=new Color3(.24,.14,.075);wood.roughness=.72;wood.metallic=0;
+    const grip=new PBRMaterial('textured rubber hammer grip',s);
+    grip.albedoColor=new Color3(.055,.052,.047);grip.roughness=.96;
+    const steel=new PBRMaterial('forged geological hammer steel',s);
+    steel.albedoColor=new Color3(.34,.39,.42);steel.metallic=.78;steel.roughness=.28;
+    steel.clearCoat.isEnabled=true;steel.clearCoat.intensity=.22;
+    this.hammer=new TransformNode('geological hammer assembly',s);
+    this.hammer.parent=anchor;this.hammer.position.set(0,0,0);
+    const haft=MeshBuilder.CreateCylinder('hammer ash wood haft',{height:.50,diameterTop:.055,diameterBottom:.072,tessellation:16},s);
+    haft.parent=this.hammer;haft.position.y=-.005;haft.material=wood;
+    const gripMesh=MeshBuilder.CreateCylinder('hammer non-slip lower grip',{height:.19,diameter:.078,tessellation:16},s);
+    gripMesh.parent=this.hammer;gripMesh.position.y=-.145;gripMesh.material=grip;
+    for(let i=0;i<5;i++){
+      const wrap=MeshBuilder.CreateTorus('hammer grip wrap '+i,{diameter:.079,thickness:.006,tessellation:16},s);
+      wrap.parent=this.hammer;wrap.position.y=-.22+i*.034;wrap.material=wood;
+    }
+    this.hammerHead=MeshBuilder.CreateBox('forged hammer head',{width:.32,height:.105,depth:.115},s);
+    this.hammerHead.parent=this.hammer;this.hammerHead.position.y=.245;this.hammerHead.material=steel;
+    const strikingFace=MeshBuilder.CreateCylinder('hammer striking face',{height:.018,diameter:.12,tessellation:24},s);
+    strikingFace.parent=this.hammerHead;strikingFace.rotation.z=Math.PI/2;strikingFace.position.x=.164;strikingFace.material=steel;
+    const pickEnd=MeshBuilder.CreateCylinder('hammer pointed pick end',{height:.16,diameterTop:.012,diameterBottom:.07,tessellation:8},s);
+    pickEnd.parent=this.hammerHead;pickEnd.rotation.z=Math.PI/2;pickEnd.position.x=-.22;pickEnd.material=steel;
+    this.hammer.rotation.set(.12,0,-.25);
   }
   createImpactMaterial() { this.flashMat = new StandardMaterial('mineral impact glint', this.game.scene); this.flashMat.emissiveColor = new Color3(.75, .48, 1); }
   bindInput() {
@@ -54,7 +72,7 @@ export class MiningSystem {
     if (!cluster?.active) return; cluster.hits++; const hint = document.getElementById('hint');
     if (cluster.hits < cluster.maxHits) {
       cluster.members.forEach(m => { m.scaling.y *= .93; m.material.emissiveColor = new Color3(.12 * cluster.hits, .035, .20 * cluster.hits); });
-      hint.textContent = `紫晶表面出現裂痕（${cluster.hits}/${cluster.maxHits}）`; this.spawnImpact(point); this.sound.crystalCrack();
+      hint.textContent = `${this.mineralName}表面出現裂痕（${cluster.hits}/${cluster.maxHits}）`; this.spawnImpact(point); this.sound.crystalCrack();
     } else {
       cluster.active = false; cluster.members.forEach(m => m.dispose()); this.spawnFragments(point); this.sound.crystalCrack();
       hint.textContent = `${this.mineralName}已敲落！靠近樣本按 E 拾取，或點擊「拾取」`; this.spawnSample(point);
@@ -77,7 +95,7 @@ export class MiningSystem {
   spawnSample(point) {
     const s = this.game.scene, sample = MeshBuilder.CreatePolyhedron('collectible amethyst specimen', { type: 2, size: .22 }, s);
     sample.position = point.add(new Vector3(0, -.42, .15));
-    const mat = new StandardMaterial('specimen purple material', s); mat.diffuseColor = this.cave.mineConfig.color.clone(); mat.emissiveColor = this.cave.mineConfig.light.clone().scale(.25);
+    const mat = new PBRMaterial('specimen mineral material', s); mat.albedoColor = this.cave.mineConfig.color.clone(); mat.emissiveColor = this.cave.mineConfig.light.clone().scale(.08); mat.roughness=.24; mat.metallic=0; mat.clearCoat.isEnabled=true; mat.clearCoat.intensity=.5;
     sample.material = mat; sample.isPickable = false; this.sample = sample;
     sample.metadata = { sampleId: this.nextSampleId++, name: this.mineralName, formula: 'SiO₂' };
     const spin = () => { if (sample.isDisposed()) return; sample.rotation.y += .012; sample.position.y += Math.sin(performance.now() * .002) * .0007; requestAnimationFrame(spin); };
@@ -86,10 +104,10 @@ export class MiningSystem {
   collectNearby() {
     if (!this.sample || this.sample.isDisposed()) return;
     const distance = Vector3.Distance(this.player.position, this.sample.position), hint = document.getElementById('hint');
-    if (distance > 3.2) { hint.textContent = '再靠近一點才能拾取紫水晶樣本'; return; }
+    if (distance > 3.2) { hint.textContent = `再靠近一點才能拾取${this.mineralName}樣本`; return; }
     this.sample.dispose(); this.sample = null; this.samples++; this.sound.pickup();
     this.inventory.push({ id: this.nextSampleId - 1, name: this.mineralName, formula: 'SiO₂', family: '石英族', hardness: '7', system: '三方晶系', lustre: '玻璃光澤', streak: '白色', origin: '常見於火山岩氣孔或晶洞，含矽流體在空腔中逐漸沉澱、生長' });
-    this.updateCounter(); if (this.onInventoryChanged) this.onInventoryChanged(); hint.textContent = '已採集紫水晶！圖鑑資料將在下一階段解鎖。';
+    this.updateCounter(); if (this.onInventoryChanged) this.onInventoryChanged(); hint.textContent = `已採集${this.mineralName}！樣本已加入圖鑑。`;
   }
   getInventory() { return this.inventory.map(item => ({ ...item })); }
   restoreInventory(items) {
