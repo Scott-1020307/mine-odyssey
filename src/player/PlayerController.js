@@ -65,6 +65,11 @@ export class PlayerController {
     this.keyDown=e=>{this.keys.add(e.code);if(e.code==='KeyF')this.toggleLamp();};
     this.keyUp=e=>this.keys.delete(e.code);
     window.addEventListener('keydown',this.keyDown);window.addEventListener('keyup',this.keyUp);
+    this.canvasClick=()=>{if(!this.isTouchDevice&&document.pointerLockElement!==this.game.canvas)this.game.canvas.requestPointerLock?.();};
+    this.mouseMove=e=>{if(document.pointerLockElement===this.game.canvas)this.look(e.movementX,e.movementY);};
+    this.isTouchDevice=('ontouchstart' in window)||navigator.maxTouchPoints>0;
+    this.game.canvas.addEventListener('click',this.canvasClick);
+    document.addEventListener('mousemove',this.mouseMove);
     this.scene.onBeforeRenderObservable.add(()=>{
       let x=0,z=0;
       if(this.keys.has('KeyA')||this.keys.has('ArrowLeft'))x-=1;
@@ -79,5 +84,5 @@ export class PlayerController {
     const state=document.getElementById('lamp-state'),indicator=document.querySelector('.lamp');
     if(state)state.textContent=this.lampOn?'ON':'OFF';if(indicator)indicator.style.opacity=this.lampOn?'1':'.25';
   }
-  dispose(){window.removeEventListener('keydown',this.keyDown);window.removeEventListener('keyup',this.keyUp);}
+  dispose(){window.removeEventListener('keydown',this.keyDown);window.removeEventListener('keyup',this.keyUp);this.game.canvas.removeEventListener('click',this.canvasClick);document.removeEventListener('mousemove',this.mouseMove);}
 }
