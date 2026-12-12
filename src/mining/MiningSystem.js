@@ -41,7 +41,6 @@ export class MiningSystem {
     this.game.canvas.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse' && e.button === 0) this.swing(); });
     window.addEventListener('keydown', e => { if (e.code === 'KeyE') this.collectNearby(); if (e.code === 'Space' && !e.repeat) this.swing(); });
     document.getElementById('mine-button')?.addEventListener('click', () => this.swing());
-    document.getElementById('pickup-button')?.addEventListener('click', () => this.collectNearby());
     this.game.scene.onBeforeRenderObservable.add(() => {
       this.fragments = this.fragments.filter(f => {
         if (f.mesh.isDisposed()) return false;
@@ -76,7 +75,8 @@ export class MiningSystem {
       hint.textContent = `${targetName}表面出現裂痕（${cluster.hits}/${cluster.maxHits}）`; this.spawnImpact(point); this.sound.crystalCrack();
     } else {
       cluster.active = false; cluster.members.forEach(m => m.dispose()); this.spawnFragments(point); this.sound.crystalCrack();
-      hint.textContent = `${targetName}已敲落！靠近樣本按 E 拾取，或點擊「拾取」`; this.spawnSample(point,targetName);
+      this.addSpecimen(targetName);
+      hint.textContent = `${targetName}已自動收入背包！`;
     }
   }
   spawnCracks(point,stage=1) {
@@ -106,23 +106,18 @@ export class MiningSystem {
       setTimeout(() => shard.dispose(), 2400);
     }
   }
-  spawnSample(point,mineralName='紫水晶') {
-    const s = this.game.scene, sample = MeshBuilder.CreatePolyhedron('collectible amethyst specimen', { type: 2, size: .22 }, s);
-    sample.position = point.add(new Vector3(0, -.42, .15));
-    const mat = new PBRMaterial('specimen mineral material', s); mat.albedoColor = this.cave.mineConfig.color.clone(); mat.emissiveColor = this.cave.mineConfig.light.clone().scale(.08); mat.roughness=.24; mat.metallic=0; mat.clearCoat.isEnabled=true; mat.clearCoat.intensity=.5;
-    sample.material = mat; sample.isPickable = false; this.sample = sample;
-    sample.metadata = { sampleId: this.nextSampleId++, name: mineralName, formula: 'SiO₂' };
-    const spin = () => { if (sample.isDisposed()) return; sample.rotation.y += .012; sample.position.y += Math.sin(performance.now() * .002) * .0007; requestAnimationFrame(spin); };
-    spin();
-  }
-  collectNearby() {
-    if (!this.sample || this.sample.isDisposed()) return;
-    const distance = Vector3.Distance(this.player.position, this.sample.position), hint = document.getElementById('hint');
-    const collectedName=this.sample.metadata?.name || '礦物';
-    if (distance > 3.2) { hint.textContent = `再靠近一點才能拾取${this.mineralName}樣本`; return; }
-    this.sample.dispose(); this.sample = null; this.samples++; this.sound.pickup();
-    this.inventory.push({ id: this.nextSampleId - 1, name: collectedName, formula: 'SiO₂', family: '石英族', hardness: '7', system: '三方晶系', lustre: '玻璃光澤', streak: '白色', origin: '常見於火山岩氣孔或晶洞，含矽流體在空腔中逐漸沉澱、生長' });
-    this.updateCounter(); if (this.onInventoryChanged) this.onInventoryChanged(); hint.textContent = `已採集${this.mineralName}！樣本已加入圖鑑。`;
+  addSpecimen(mineralName='紫水晶') {
+    const item = {
+      id: this.nextSampleId++, name: mineralName, formula: 'SiO₂',
+      family: '石英族', hardness: '7', system: '三方晶系',
+      lustre: '玻璃光澤', streak: '白色',
+      origin: '常見於火山岩氣孔或晶洞，含矽流體在空腔中逐漸沉澱、生長'
+    };
+    this.inventory.push(item);
+    this.samples = this.inventory.length;
+    this.sound.pickup();
+    this.updateCounter();
+    if (this.onInventoryChanged) this.onInventoryChanged();
   }
   getInventory() { return this.inventory.map(item => ({ ...item })); }
   restoreInventory(items) {
@@ -130,6 +125,7 @@ export class MiningSystem {
     this.nextSampleId = this.inventory.reduce((max, item) => Math.max(max, Number(item.id) || 0), 0) + 1; this.updateCounter();
   }
   updateCounter() {
+    const pickupButton = document.getElementById('pickup-button'); if (pickupButton) pickupButton.style.display = 'none';
     document.getElementById('inventory-counter').textContent = `已採集樣本：${this.samples}`;
     document.getElementById('bag-count').textContent = this.samples;
     const progress = document.getElementById('objective-progress'), objective = document.getElementById('objective-text');
