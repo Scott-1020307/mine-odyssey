@@ -161,7 +161,7 @@ export class CaveScene {
 
     s.fogMode = 3;
     s.fogColor = new Color3(0.075, 0.085, 0.082);
-    s.fogDensity = 0.0065;
+    s.fogDensity = 0.0038;
     s.imageProcessingConfiguration.toneMappingEnabled = true;
     s.imageProcessingConfiguration.exposure = 1.05;
     s.imageProcessingConfiguration.contrast = 1.32;
@@ -173,7 +173,7 @@ export class CaveScene {
       s
     );
 
-    hemi.intensity = 0.48;
+    hemi.intensity = 0.62;
     hemi.diffuse = new Color3(0.48, 0.43, 0.36);
     hemi.groundColor = new Color3(0.075, 0.055, 0.038);
 
@@ -314,6 +314,15 @@ export class CaveScene {
     // 建立洞穴
     makeCaveShell(s, wetBasalt);
     makeUnevenFloor(s, floorMat);
+    // Invisible side collision walls stop the explorer leaving the tunnel through gaps
+    // between the open arch mesh and the decorative rock plates.
+    for (const x of [-4.32, 4.32]) {
+      const wall = MeshBuilder.CreateBox('invisible cave side collision boundary', { width: .24, height: 5.4, depth: 34 }, s);
+      wall.position.set(x, 2.45, 8);
+      wall.isVisible = false;
+      wall.isPickable = false;
+      wall.checkCollisions = true;
+    }
 
     // 岩壁突出結構
     for (let i = 0; i < 14; i++) {
@@ -378,7 +387,7 @@ export class CaveScene {
       stone.isPickable=false;
     }
 
-    // Wall-mounted oil torches: warm flame meshes and local light pools along the tunnel.
+    // Wall-mounted oil torches: repeat the lighting rhythm all the way to the deep seam.
     const torchWood = new PBRMaterial('soot-dark torch wood', s);
     torchWood.albedoColor = new Color3(.105,.062,.032); torchWood.roughness = .96;
     const flameOuter = new PBRMaterial('amber torch flame', s);
@@ -390,27 +399,28 @@ export class CaveScene {
     flameCore.emissiveColor = new Color3(1,.48,.07);
     flameCore.disableLighting = true;
     const torchLights = [];
-    for (let i=0;i<6;i++) {
-      const side = i%2===0 ? -1 : 1;
-      const z = -4 + Math.floor(i/2)*9.0;
-      const x = side*3.62;
+    // Ten staggered lanterns cover the full main tunnel; overlapping pools prevent black gaps.
+    for (let i = 0; i < 10; i++) {
+      const side = i % 2 === 0 ? -1 : 1;
+      const z = -7.2 + i * 3.25;
+      const x = side * 3.58;
       const bracket = MeshBuilder.CreateBox('rough timber torch wall bracket '+i,{width:.16,height:.13,depth:.48},s);
-      bracket.position.set(side*3.92,2.12,z); bracket.rotation.y=side*.18; bracket.material=torchWood;
+      bracket.position.set(side*3.90,2.12,z); bracket.rotation.y=side*.18; bracket.material=torchWood;
       const shaft = MeshBuilder.CreateCylinder('hand-cut torch shaft '+i,{height:.68,diameterTop:.085,diameterBottom:.12,tessellation:8},s);
       shaft.position.set(x,2.42,z); shaft.rotation.z=side*.18; shaft.material=torchWood;
-      const flame = MeshBuilder.CreateSphere('living amber torch flame '+i,{diameter:.30,segments:8},s);
+      const flame = MeshBuilder.CreateSphere('living amber torch flame '+i,{diameter:.30,segments:10},s);
       flame.position.set(x,2.88,z); flame.scaling.set(.72,1.55,.72); flame.material=flameOuter;
-      const core = MeshBuilder.CreateSphere('golden torch flame core '+i,{diameter:.13,segments:7},s);
+      const core = MeshBuilder.CreateSphere('golden torch flame core '+i,{diameter:.13,segments:8},s);
       core.position.set(x,2.86,z-.025); core.scaling.y=1.45; core.material=flameCore;
       const light = new PointLight('warm torch pool '+i,new Vector3(x,2.92,z),s);
-      light.diffuse=new Color3(1,.48,.18); light.intensity=1.55; light.range=10;
+      light.diffuse=new Color3(1,.52,.25); light.intensity=1.85; light.range=13;
       torchLights.push({light,flame,core,phase:i*1.7});
     }
     s.onBeforeRenderObservable.add(()=>{
       const t=performance.now()*.006;
       torchLights.forEach(o=>{
-        const flicker=.88+Math.sin(t+o.phase)*.09+Math.sin(t*2.3+o.phase)*.045;
-        o.light.intensity=1.55*flicker;
+        const flicker=.90+Math.sin(t+o.phase)*.065+Math.sin(t*2.3+o.phase)*.035;
+        o.light.intensity=1.85*flicker;
         o.flame.scaling.y=1.45+Math.sin(t*1.7+o.phase)*.13;
         o.core.scaling.y=1.35+Math.sin(t*2.1+o.phase)*.12;
       });
