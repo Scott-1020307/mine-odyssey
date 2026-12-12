@@ -242,12 +242,6 @@ export class CaveScene {
       rubble.scaling.set(1.5, .65, 1.0); rubble.material = boulderMat; rubble.isPickable = false;
     }
 
-    // High-resolution wood grain is also applied to the cabin, not only to mine supports.
-    const cabinWoodMaps=createSurfaceTexture(s,'sunlit cabin pine boards','wood');
-    cabinWall.albedoTexture=cabinWoodMaps.albedo;cabinWall.bumpTexture=cabinWoodMaps.bump;cabinWall.bumpTexture.level=.22;
-    cabinFloor.albedoTexture=cabinWoodMaps.albedo;cabinFloor.bumpTexture=cabinWoodMaps.bump;cabinFloor.bumpTexture.level=.18;
-    wood.albedoTexture=cabinWoodMaps.albedo;wood.bumpTexture=cabinWoodMaps.bump;wood.bumpTexture.level=.24;
-
     // Tileable procedural detail maps: mineral grain, damp rock pores and timber fibres.
     const basaltMaps = createSurfaceTexture(s, 'basalt strata', 'rock');
     basalt.albedoTexture = basaltMaps.albedo; basalt.bumpTexture = basaltMaps.bump; basalt.bumpTexture.level = 0.72;
@@ -640,6 +634,17 @@ export class CaveScene {
     cabinFloor.albedoColor = new Color3(0.25, 0.18, 0.12); cabinFloor.roughness = 0.88;
     const cabinWall = new PBRMaterial('cabin aged pine wall', s);
     cabinWall.albedoColor = new Color3(0.34, 0.27, 0.19); cabinWall.roughness = 0.94;
+    // Apply the shared pine grain only after both cabin materials exist.
+    const cabinWoodMaps = createSurfaceTexture(s, 'sunlit cabin pine boards', 'wood');
+    cabinWall.albedoTexture = cabinWoodMaps.albedo;
+    cabinWall.bumpTexture = cabinWoodMaps.bump;
+    cabinWall.bumpTexture.level = 0.22;
+    cabinFloor.albedoTexture = cabinWoodMaps.albedo;
+    cabinFloor.bumpTexture = cabinWoodMaps.bump;
+    cabinFloor.bumpTexture.level = 0.18;
+    wood.albedoTexture = cabinWoodMaps.albedo;
+    wood.bumpTexture = cabinWoodMaps.bump;
+    wood.bumpTexture.level = 0.24;
     const fabric = new PBRMaterial('cabin canvas upholstery', s);
     fabric.albedoColor = new Color3(0.28, 0.31, 0.27); fabric.roughness = 1;
     const leather = new PBRMaterial('cabin worn leather', s);
