@@ -41,7 +41,7 @@ export function createSurfaceTexture(scene, name, kind = 'rock') {
     const i=y*size+x, p=i*4;
     const h=heightField[i], variation=Math.max(0,Math.min(255,132+h*88));
     let r=variation,g=variation,bl=variation;
-    if(kind==='rock'){r=variation*.78;g=variation*.84;bl=variation*.86;}
+    if(kind==='rock'){r=variation*.78;g=variation*.66;bl=variation*.49;}
     else if(kind==='wood'){r=variation*1.13;g=variation*.79;bl=variation*.54;}
     else if(kind==='metal'){r=variation*.88;g=variation*.93;bl=variation;}
     else {r=variation*.76;g=variation*.82;bl=variation*.78;}
@@ -50,7 +50,7 @@ export function createSurfaceTexture(scene, name, kind = 'rock') {
     imageA.data[p+2]=Math.max(0,Math.min(255,bl)); imageA.data[p+3]=255;
     const left=heightField[y*size+Math.max(0,x-1)], right=heightField[y*size+Math.min(size-1,x+1)];
     const up=heightField[Math.max(0,y-1)*size+x], down=heightField[Math.min(size-1,y+1)*size+x];
-    const normal=128+(right-left+down-up)*210;
+    const normal=128+(right-left+down-up)*285;
     imageB.data[p]=Math.max(0,Math.min(255,normal));
     imageB.data[p+1]=Math.max(0,Math.min(255,normal));
     imageB.data[p+2]=Math.max(0,Math.min(255,normal)); imageB.data[p+3]=255;
