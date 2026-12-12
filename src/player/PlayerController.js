@@ -39,7 +39,8 @@ export class PlayerController {
       const finger=MeshBuilder.CreateCapsule('left glove finger '+i,{height:.13,radius:.035,tessellation:12},s);
       finger.parent=this.camera;finger.position.set(-.54+i*.055,-.78,1.16);finger.rotation.z=-.22;finger.material=glove;finger.isPickable=false;
     }
-    const wristLamp=new TransformNode('wrist inspection lamp mount',this.camera);
+    const wristLamp=new TransformNode('wrist inspection lamp mount',s);
+    wristLamp.parent=this.camera;
     wristLamp.position.set(-.48,-.64,1.0);wristLamp.rotation.set(.1,0,-.25);
     const lampBody=MeshBuilder.CreateCylinder('wrist inspection lamp body',{height:.22,diameter:.075,tessellation:16},s);
     lampBody.parent=wristLamp;lampBody.rotation.x=Math.PI/2;lampBody.position.z=.03;lampBody.material=cuff;lampBody.isPickable=false;
