@@ -12,7 +12,7 @@ export function buildBranchMine(scene) {
   timber.albedoColor = new Color3(0.19, 0.105, 0.055); timber.roughness = 0.95;
   const railMat = new PBRMaterial('mine rail iron', scene);
   railMat.albedoColor = new Color3(0.22, 0.24, 0.25); railMat.metallic = 0.72; railMat.roughness = 0.42;
-  for (const material of [rock, damp, floorMat, timber, railMat]) material.maxSimultaneousLights = 16;
+  for (const material of [rock, damp, floorMat, timber, railMat]) material.maxSimultaneousLights = 4;
   const rockMaps = createSurfaceTexture(scene, 'branch drift stone grain', 'rock');
   rock.albedoTexture = rockMaps.albedo; rock.bumpTexture = rockMaps.bump; rock.bumpTexture.level = 0.10;
   const dampMaps = createSurfaceTexture(scene, 'branch damp stone grain', 'rock');
@@ -71,8 +71,10 @@ export function buildBranchMine(scene) {
       body.position.set(x,3.12,z); body.material=lanternMetal; body.isPickable=false;
       const glow=MeshBuilder.CreateSphere('drift lantern glowing core '+side+' '+i,{diameter:.17,segments:10},scene);
       glow.position.set(x,3.12,z); glow.material=lanternGlass; glow.isPickable=false;
-      const light=new PointLight('drift lantern light '+side+' '+i,new Vector3(x,3.10,z),scene);
-      light.diffuse=new Color3(1,.48,.19); light.intensity=1.35; light.range=8;
+      if(i%2===0){
+        const light=new PointLight('drift lantern light '+side+' '+i,new Vector3(x,3.10,z),scene);
+        light.diffuse=new Color3(1,.48,.19); light.intensity=1.35; light.range=8;
+      }
     }
   }
   const chamberLamp = new PointLight('distant chamber work light', new Vector3(0, 3.45, 34.8), scene);
