@@ -12,60 +12,21 @@ function hashNoise(a, b, c) {
 }
 
 function makeCaveShell(scene, material) {
-  const longitudinal = 96;
-  const arcSegments = 64;
-  const length = 34;
-  const positions = [];
-  const indices = [];
-  const normals = [];
-  const uvs = [];
-
-  for (let zi = 0; zi <= longitudinal; zi++) {
-    const z = -9 + length * zi / longitudinal;
-    const centerShift = Math.sin(zi * 0.21) * 0.18;
-
-    for (let ai = 0; ai <= arcSegments; ai++) {
-      const t = Math.PI * ai / arcSegments;
-      const n = hashNoise(zi, ai, 4);
-      const strata = Math.sin(z * 0.72 + Math.sin(t * 3.0) * 0.8) * 0.045;
-      const fine = hashNoise(zi * 3, ai * 2, 19) * 0.012;
-      const rx = 4.55 + 0.22 * Math.sin(zi * 0.17) + n * 0.055 + fine;
-      const ry = 2.55 + 0.18 * Math.cos(zi * 0.21) + n * 0.05 + strata;
-      const x = Math.cos(t) * rx + centerShift + Math.cos(t * 7 + zi * .11) * .035;
-      const y = 0.28 + Math.sin(t) * ry + n * 0.025 + fine;
-
-      positions.push(x, y, z);
-      uvs.push(ai / arcSegments, zi / longitudinal);
-    }
-  }
-
-  for (let zi = 0; zi < longitudinal; zi++) {
-    for (let ai = 0; ai < arcSegments; ai++) {
-      const a = zi * (arcSegments + 1) + ai;
-      const b = a + arcSegments + 1;
-      indices.push(a, b, a + 1, b, b + 1, a + 1);
-    }
-  }
-
-  VertexData.ComputeNormals(positions, indices, normals);
-
-  const vd = new VertexData();
-  vd.positions = positions;
-  vd.indices = indices;
-  vd.normals = normals;
-  vd.uvs = uvs;
-
-  const shell = new Mesh('irregular arched basalt cave shell', scene);
-  vd.applyToMesh(shell);
+  // A continuous, smooth elliptical tunnel roof. The floor remains open and walkable.
+  const path = [];
+  for (let i = 0; i <= 48; i++) path.push(new Vector3(0, 0.55, -9 + 34 * i / 48));
+  const shell = MeshBuilder.CreateTube('continuous natural cave tunnel', {
+    path, radius: 4.65, tessellation: 48, sideOrientation: Mesh.DOUBLESIDE,
+    cap: Mesh.NO_CAP
+  }, scene);
+  shell.scaling.y = 0.62;
   shell.material = material;
   shell.material.backFaceCulling = false;
   shell.material.twoSidedLighting = true;
   shell.checkCollisions = true;
   shell.isPickable = false;
-
   return shell;
 }
-
 
 function makeCrystalPocket(scene, material, center = new Vector3(0, 1.05, 18.2)) {
   const rows=28, cols=64, rx=1.95, ry=1.28, rz=1.05;
@@ -330,9 +291,9 @@ export class CaveScene {
     makeUnevenFloor(s, floorMat);
 
     // 岩壁突出結構
-    for (let i = 0; i < 18; i++) {
+    for (let i = 0; i < 10; i++) {
       const side = i % 2 === 0 ? -1 : 1;
-      const z = -8 + (i * 0.61) % 31;
+      const z = -7 + (i * 1.7) % 30;
 
       const b = MeshBuilder.CreatePolyhedron(
         'basalt wall outcrop ' + i,
@@ -357,7 +318,7 @@ export class CaveScene {
       b.checkCollisions = true;
     }
 
-    // Natural ceiling irregularities are part of the shell; remove the artificial spike row.
+    // The continuous shell provides the ceiling; no detached ceiling spike meshes.
     for (let i = 0; i < 0; i++) {
       const x = -3.8 + ((i * 13) % 77) / 10;
       const z = -7 + (i * 1.17) % 29;
