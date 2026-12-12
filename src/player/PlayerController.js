@@ -23,25 +23,25 @@ export class PlayerController {
     const glove=new PBRMaterial('first person dark leather glove',s);glove.albedoColor=new Color3(.075,.065,.052);glove.roughness=.88;
     const cuff=new PBRMaterial('first person glove cuff',s);cuff.albedoColor=new Color3(.31,.25,.16);cuff.roughness=.8;
     const arm=(name,x,y,z,rot)=>{
-      const m=MeshBuilder.CreateCapsule(name,{height:.78,radius:.135,tessellation:20},s);
+      const m=MeshBuilder.CreateCapsule(name,{height:.68,radius:.085,tessellation:20},s);
       m.parent=this.camera;m.position.set(x,y,z);m.rotation.z=rot;m.material=sleeve;m.isPickable=false;return m;
     };
-    arm('left visible explorer forearm',-.43,-.48,.92,-.52);
-    arm('right visible explorer forearm',.43,-.49,.92,.52);
-    const hand=MeshBuilder.CreateSphere('left gloved hand',{diameter:.23,segments:16},s);
-    hand.parent=this.camera;hand.position.set(-.20,-.70,1.12);hand.scaling.set(1,.78,1.12);hand.material=glove;hand.isPickable=false;
-    const cuffMesh=MeshBuilder.CreateCylinder('left sleeve cuff',{height:.16,diameter:.29,tessellation:16},s);
-    cuffMesh.parent=this.camera;cuffMesh.position.set(-.40,-.66,1.04);cuffMesh.rotation.z=-.52;cuffMesh.material=cuff;cuffMesh.isPickable=false;
+    arm('left visible explorer forearm',-.48,-.59,1.00,-.52);
+    arm('right visible explorer forearm',.48,-.60,1.00,.52);
+    const hand=MeshBuilder.CreateSphere('left gloved hand',{diameter:.17,segments:16},s);
+    hand.parent=this.camera;hand.position.set(-.25,-.77,1.17);hand.scaling.set(1,.78,1.12);hand.material=glove;hand.isPickable=false;
+    const cuffMesh=MeshBuilder.CreateCylinder('left sleeve cuff',{height:.12,diameter:.20,tessellation:16},s);
+    cuffMesh.parent=this.camera;cuffMesh.position.set(-.46,-.73,1.10);cuffMesh.rotation.z=-.52;cuffMesh.material=cuff;cuffMesh.isPickable=false;
     // Left glove and wrist-mounted inspection lamp stay in the lower-left view.
-    const leftPalm=MeshBuilder.CreateSphere('left glove palm',{diameter:.24,segments:20},s);
-    leftPalm.parent=this.camera;leftPalm.position.set(-.45,-.73,1.10);leftPalm.scaling.set(1.12,.70,.82);leftPalm.material=glove;leftPalm.isPickable=false;
+    const leftPalm=MeshBuilder.CreateSphere('left glove palm',{diameter:.18,segments:20},s);
+    leftPalm.parent=this.camera;leftPalm.position.set(-.50,-.80,1.17);leftPalm.scaling.set(1.0,.66,.78);leftPalm.material=glove;leftPalm.isPickable=false;
     for(let i=0;i<4;i++){
-      const finger=MeshBuilder.CreateCapsule('left glove finger '+i,{height:.13,radius:.035,tessellation:12},s);
-      finger.parent=this.camera;finger.position.set(-.54+i*.055,-.78,1.16);finger.rotation.z=-.22;finger.material=glove;finger.isPickable=false;
+      const finger=MeshBuilder.CreateCapsule('left glove finger '+i,{height:.11,radius:.022,tessellation:12},s);
+      finger.parent=this.camera;finger.position.set(-.59+i*.042,-.84,1.21);finger.rotation.z=-.22;finger.material=glove;finger.isPickable=false;
     }
     const wristLamp=new TransformNode('wrist inspection lamp mount',s);
     wristLamp.parent=this.camera;
-    wristLamp.position.set(-.48,-.64,1.0);wristLamp.rotation.set(.1,0,-.25);
+    wristLamp.position.set(-.52,-.72,1.06);wristLamp.rotation.set(.1,0,-.25);
     const lampBody=MeshBuilder.CreateCylinder('wrist inspection lamp body',{height:.22,diameter:.075,tessellation:16},s);
     lampBody.parent=wristLamp;lampBody.rotation.x=Math.PI/2;lampBody.position.z=.03;lampBody.material=cuff;lampBody.isPickable=false;
     const lampLensMat=new PBRMaterial('inspection lamp glass',s);lampLensMat.albedoColor=new Color3(.78,.83,.86);lampLensMat.emissiveColor=new Color3(.22,.20,.15);lampLensMat.metallic=.12;lampLensMat.roughness=.12;
@@ -49,14 +49,14 @@ export class PlayerController {
     lampLens.parent=wristLamp;lampLens.rotation.x=Math.PI/2;lampLens.position.z=.145;lampLens.material=lampLensMat;lampLens.isPickable=false;
 
     this.handAnchor=new TransformNode('first person right hand tool anchor',s);
-    this.handAnchor.parent=this.camera;this.handAnchor.position.set(.39,-.53,1.02);this.handAnchor.rotation.set(.18,-.10,-.48);
-    const rightPalm=MeshBuilder.CreateSphere('right glove gripping palm',{diameter:.22,segments:20},s);
+    this.handAnchor.parent=this.camera;this.handAnchor.position.set(.46,-.62,1.08);this.handAnchor.rotation.set(.18,-.10,-.48);
+    const rightPalm=MeshBuilder.CreateSphere('right glove gripping palm',{diameter:.17,segments:20},s);
     rightPalm.parent=this.handAnchor;rightPalm.position.set(0,-.08,-.035);rightPalm.scaling.set(1.0,.78,.72);rightPalm.material=glove;rightPalm.isPickable=false;
     for(let i=0;i<4;i++){
-      const finger=MeshBuilder.CreateCapsule('right glove gripping finger '+i,{height:.14,radius:.034,tessellation:12},s);
+      const finger=MeshBuilder.CreateCapsule('right glove gripping finger '+i,{height:.12,radius:.022,tessellation:12},s);
       finger.parent=this.handAnchor;finger.position.set(-.075+i*.05,-.12,.045);finger.rotation.x=Math.PI/2;finger.material=glove;finger.isPickable=false;
     }
-    const thumb=MeshBuilder.CreateCapsule('right glove thumb',{height:.15,radius:.04,tessellation:12},s);
+    const thumb=MeshBuilder.CreateCapsule('right glove thumb',{height:.12,radius:.026,tessellation:12},s);
     thumb.parent=this.handAnchor;thumb.position.set(.105,-.055,.015);thumb.rotation.z=-.75;thumb.material=glove;thumb.isPickable=false;
   }
   attach(){this.scene.activeCamera=this.camera;}
