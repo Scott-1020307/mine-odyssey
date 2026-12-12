@@ -1,4 +1,5 @@
-import { UniversalCamera, Vector3, TransformNode, MeshBuilder, StandardMaterial, Color3 } from '@babylonjs/core';
+import { UniversalCamera, Vector3, TransformNode, MeshBuilder, PBRMaterial, Color3, Ray } from '@babylonjs/core';
+import { createSurfaceTexture } from '../world/SurfaceTextures.js';
 
 export class PlayerController {
   constructor(game, cave) {
@@ -9,41 +10,85 @@ export class PlayerController {
     this.scene.onBeforeRenderObservable.add(() => this.update());
   }
   createExplorer() {
-    const s = this.scene; this.root = new TransformNode('third person explorer root', s); this.root.position.copyFrom(this.position);
-    const jacket = new StandardMaterial('explorer jacket', s); jacket.diffuseColor = new Color3(0.24, 0.31, 0.29);
-    const trousers = new StandardMaterial('explorer trousers', s); trousers.diffuseColor = new Color3(0.12, 0.15, 0.16);
-    const skin = new StandardMaterial('explorer skin', s); skin.diffuseColor = new Color3(0.58, 0.43, 0.32);
-    const pack = new StandardMaterial('explorer backpack', s); pack.diffuseColor = new Color3(0.30, 0.20, 0.12);
-    const helmet = new StandardMaterial('explorer helmet', s); helmet.diffuseColor = new Color3(0.72, 0.58, 0.30);
-    const torso = MeshBuilder.CreateCapsule('explorer torso', { height: 0.92, radius: 0.25 }, s);
-    torso.parent = this.root; torso.position.y = 1.05; torso.material = jacket;
-    const head = MeshBuilder.CreateSphere('explorer head', { diameter: 0.38, segments: 12 }, s);
-    head.parent = this.root; head.position.y = 1.78; head.material = skin;
-    const hat = MeshBuilder.CreateSphere('explorer hardhat', { diameter: 0.46, segments: 12 }, s);
-    hat.parent = this.root; hat.position.y = 1.96; hat.scaling.y = 0.48; hat.material = helmet;
-    const backpackMesh = MeshBuilder.CreateBox('explorer backpack', { width: 0.48, height: 0.62, depth: 0.22 }, s);
-    backpackMesh.parent = this.root; backpackMesh.position.set(0, 1.12, -0.29); backpackMesh.material = pack;
-    for (const side of [-1, 1]) {
-      const leg = MeshBuilder.CreateCapsule('explorer leg ' + side, { height: 0.78, radius: 0.12 }, s);
-      leg.parent = this.root; leg.position.set(side * 0.14, 0.42, 0); leg.material = trousers;
-      const arm = MeshBuilder.CreateCapsule('explorer arm ' + side, { height: 0.68, radius: 0.095 }, s);
-      arm.parent = this.root; arm.position.set(side * 0.34, 1.12, 0.02); arm.rotation.z = side * -0.12; arm.material = jacket;
+    const s = this.scene;
+    this.root = new TransformNode('third person explorer root', s);
+    this.root.position.copyFrom(this.position);
+    const makeMat = (name, color, roughness = 0.82, textureKind = 'fabric') => {
+      const mat = new PBRMaterial(name, s);
+      mat.albedoColor = color; mat.roughness = roughness; mat.metallic = 0.02;
+      const maps = createSurfaceTexture(s, name + ' texture', textureKind);
+      mat.albedoTexture = maps.albedo; mat.bumpTexture = maps.bump;
+      mat.bumpTexture.level = textureKind === 'metal' ? 0.16 : 0.28;
+      return mat;
+    };
+    const jacket = makeMat('explorer weatherproof jacket', new Color3(0.22, 0.29, 0.27), .94, 'fabric');
+    const trousers = makeMat('explorer reinforced trousers', new Color3(0.10, 0.13, 0.14), .96, 'fabric');
+    const skin = new PBRMaterial('explorer face material', s); skin.albedoColor = new Color3(.48,.34,.25); skin.roughness=.9;
+    const pack = makeMat('explorer canvas backpack', new Color3(.25,.16,.09), .98, 'fabric');
+    const helmet = makeMat('explorer safety helmet', new Color3(.72,.49,.16), .38, 'metal');
+    const metal = makeMat('explorer equipment metal', new Color3(.30,.34,.35), .32, 'metal');
+    const bootMat = makeMat('explorer leather boots', new Color3(.10,.075,.055), .72, 'fabric');
+    const capsule = (name, height, radius, parent, pos, mat) => {
+      const m=MeshBuilder.CreateCapsule(name,{height,radius, tessellation:12},s);
+      m.parent=parent; m.position.copyFrom(pos); m.material=mat; return m;
+    };
+    capsule('explorer torso',1.0,.27,this.root,new Vector3(0,1.10,0),jacket);
+    capsule('explorer neck',.20,.09,this.root,new Vector3(0,1.67,.015),skin);
+    const head=MeshBuilder.CreateSphere('explorer head',{diameter:.38,segments:20},s);
+    head.parent=this.root; head.position.set(0,1.83,.025); head.scaling.y=1.12; head.material=skin;
+    const helmetShell=MeshBuilder.CreateSphere('explorer hardhat shell',{diameter:.49,segments:20},s);
+    helmetShell.parent=this.root; helmetShell.position.set(0,2.02,.015); helmetShell.scaling.set(1,.48,1); helmetShell.material=helmet;
+    const brim=MeshBuilder.CreateCylinder('helmet brim',{height:.045,diameter:.55,tessellation:24},s);
+    brim.parent=this.root; brim.position.set(0,1.99,.015); brim.scaling.z=.9; brim.material=helmet;
+    const lamp=MeshBuilder.CreateSphere('helmet lamp housing',{diameter:.13,segments:12},s);
+    lamp.parent=this.root; lamp.position.set(0,2.015,.245); lamp.material=metal;
+    const lensMat=new PBRMaterial('helmet lamp lens',s); lensMat.albedoColor=new Color3(.95,.83,.55); lensMat.emissiveColor=new Color3(.8,.56,.24);
+    const lens=MeshBuilder.CreateSphere('helmet lamp lens',{diameter:.075,segments:12},s);
+    lens.parent=this.root; lens.position.set(0,2.015,.31); lens.material=lensMat;
+    const backpackMesh=MeshBuilder.CreateBox('explorer backpack',{width:.52,height:.66,depth:.28},s);
+    backpackMesh.parent=this.root; backpackMesh.position.set(0,1.18,-.30); backpackMesh.material=pack;
+    for (const side of [-1,1]) {
+      capsule('explorer leg '+side,.78,.125,this.root,new Vector3(side*.145,.43,0),trousers);
+      capsule('explorer boot '+side,.30,.13,this.root,new Vector3(side*.145,.16,.055),bootMat);
+      capsule('explorer arm '+side,.72,.10,this.root,new Vector3(side*.35,1.15,.035),jacket);
+      const glove=MeshBuilder.CreateSphere('explorer glove '+side,{diameter:.19,segments:12},s);
+      glove.parent=this.root; glove.position.set(side*.36,.79,.08); glove.material=bootMat;
+      const strap=MeshBuilder.CreateBox('backpack shoulder strap '+side,{width:.075,height:.65,depth:.055},s);
+      strap.parent=this.root; strap.position.set(side*.205,1.22,-.08); strap.rotation.z=side*.22; strap.material=pack;
     }
-    this.handAnchor = new TransformNode('right hand tool anchor', s);
-    this.handAnchor.parent = this.root; this.handAnchor.position.set(0.43, 0.88, 0.18);
+    const belt=MeshBuilder.CreateBox('explorer utility belt',{width:.58,height:.11,depth:.32},s);
+    belt.parent=this.root; belt.position.set(0,.78,0); belt.material=metal;
+    this.handAnchor=new TransformNode('right hand tool anchor',s);
+    this.handAnchor.parent=this.root; this.handAnchor.position.set(.42,.88,.20);
   }
   createCamera() {
-    this.camera = new UniversalCamera('third person follow camera', new Vector3(0, 2.4, -11), this.scene);
-    this.camera.minZ = 0.08; this.camera.fov = 1.02; this.camera.inertia = 0; this.camera.speed = 0;
+    this.camera = new UniversalCamera('third person collision follow camera', new Vector3(0,1.9,-9), this.scene);
+    this.camera.minZ = 0.12; this.camera.fov = 0.92; this.camera.inertia = 0; this.camera.speed = 0;
     this.camera.checkCollisions = false; this.camera.inputs.clear(); this.scene.activeCamera = this.camera;
+  }
+  updateCamera() {
+    const target = this.position.add(new Vector3(0,1.38,0));
+    const back = new Vector3(-Math.sin(this.yaw)*4.15, .62, -Math.cos(this.yaw)*4.15);
+    const desired = target.add(back);
+    const direction = desired.subtract(target);
+    const distance = direction.length();
+    direction.normalize();
+    const ray = new Ray(target, direction, distance);
+    const hit = this.scene.pickWithRay(ray, mesh => mesh && mesh.isEnabled() && mesh.isVisible && mesh.checkCollisions && !mesh.name.includes('explorer'));
+    if (hit && hit.hit && hit.distance > 0) {
+      const safeDistance = Math.max(1.35, hit.distance - .32);
+      this.camera.position.copyFrom(target.add(direction.scale(safeDistance)));
+    } else {
+      this.camera.position.copyFrom(desired);
+    }
+    this.camera.setTarget(target);
   }
   attach() { this.scene.activeCamera = this.camera; }
   setMoveInput(x, z) { this.moveInput.set(x, 0, z); }
   look(dx, dy) { this.yaw += dx * 0.0042; this.pitch = Math.max(-0.08, Math.min(0.72, this.pitch + dy * 0.0028)); }
   updateCamera() {
     const horizontal = new Vector3(Math.sin(this.yaw), 0, Math.cos(this.yaw)), d = 3.8;
-    this.camera.position.set(this.position.x - horizontal.x * d, this.position.y + 2.65 + this.pitch * 1.1, this.position.z - horizontal.z * d);
-    this.camera.rotation.set(this.pitch + 0.22, this.yaw, 0);
+    this.updateCamera();
   }
   update() {
     const dt = Math.min(this.game.engine.getDeltaTime() / 1000, 0.05), input = this.moveInput;
