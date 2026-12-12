@@ -13,12 +13,14 @@ const loading=document.getElementById('loading');
 loading.style.display='flex';
 loading.querySelector('span').textContent='正在開啟礦坑…';
 
-let game,scene;
+let game,scene,buildStage='建立遊戲引擎';
 try {
   const gameHost=document.getElementById('game');
   game=new Game('game');
-  const scene=new CaveScene(game,selectedMine);
+  buildStage='建立洞穴與材質';
+  scene=new CaveScene(game,selectedMine);
   await scene.build();
+  buildStage='建立第一人稱玩家';
   const player=new PlayerController(game,scene);
   player.attach();
 let branchMineQueued=false;
@@ -30,10 +32,13 @@ game.scene.onBeforeRenderObservable.add(()=>{
   else setTimeout(buildWhenIdle,350);
 });
   const hud=new HUD(player);
+  buildStage='建立採礦系統';
   const mining=new MiningSystem(game,player,scene);
   hud.setMining(mining);
+  buildStage='建立礦物圖鑑';
   const journal=new JournalUI(mining);
   const save=new SaveManager();
+  buildStage='開啟存檔';
   await save.open();
   const saved=await save.load();
   if(saved?.mine===selectedMine && saved?.inventory?.length)mining.restoreInventory(saved.inventory);
@@ -51,6 +56,7 @@ game.scene.onBeforeRenderObservable.add(()=>{
   loading.querySelector('span').textContent='請重新整理頁面；若持續發生，請回報此畫面。';
   const detail=document.createElement('small');
   detail.style.cssText='max-width:min(88vw,560px);margin-top:12px;color:#d6b8a4;text-align:center;overflow-wrap:anywhere;';
-  detail.textContent=error?.message || String(error);
+  detail.style.whiteSpace='pre-wrap';
+  detail.textContent=`階段：${buildStage}\n${error?.stack || error?.message || String(error)}`;
   loading.appendChild(detail);
 }
