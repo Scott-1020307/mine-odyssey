@@ -8,17 +8,7 @@ import { MiningSystem } from './mining/MiningSystem.js';
 import { JournalUI } from './ui/JournalUI.js';
 import { SaveManager } from './save/SaveManager.js';
 
-const menu=document.getElementById('mine-select');
-const cards=[...document.querySelectorAll('.mine-card')];
-let selectedMine='amethyst';
-cards.forEach(card=>card.addEventListener('click',()=>{
-  selectedMine=card.dataset.mine;
-  cards.forEach(item=>item.classList.toggle('selected',item===card));
-}));
-await new Promise(resolve=>{
-  document.getElementById('begin-expedition').addEventListener('click',resolve,{once:true});
-});
-menu.classList.add('hidden');
+const selectedMine='amethyst';
 const loading=document.getElementById('loading');
 loading.style.display='flex';
 loading.querySelector('span').textContent='正在開啟礦坑…';
